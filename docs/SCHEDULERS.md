@@ -184,7 +184,21 @@ Function bodies compared: `avg_vruntime`, `entity_eligible`, `__pick_eevdf`, `pi
 
 ### 3.4 Known later changes (not modelled)
 
-Upstream EEVDF kept changing after 6.6. The GitHub `ubuntu-24.04` runner (6.17 at the time of writing) includes these changes, so its results are a cross-check, not a like-for-like comparison. The specific later changes will be listed here with tags when the runner results are analysed.
+Upstream EEVDF kept changing after 6.6. The GitHub `ubuntu-24.04` runner (6.17 at the time of writing) includes these changes, so its results are a cross-check, not a like-for-like comparison.
+
+Verified so far:
+
+| Change | First tag | Source |
+|---|---|---|
+| Default `sysctl_sched_base_slice` 750 000 → **700 000 ns** | v6.15 | fair.c:79 @ v6.17; v6.7–v6.14 still 750 000 |
+| `CONFIG_SCHED_DEBUG` Kconfig option removed (debugfs `sched/` is always present) | v6.15 | `lib/Kconfig.debug` @ v6.14 has it, v6.15 does not |
+
+Measured on the runner (2026-10-26, `results/kernel-check/github-ubuntu-24.04_2026-10-26.txt`):
+- kernel `6.17.0-1022-azure`, 2 vCPUs, `CONFIG_HZ=1000`
+- `base_slice_ns = 1 400 000`, which is `700 000 × (1 + ilog2(2))`. This confirms the §1.3 scaling.
+- `tunable_scaling = 1` (LOG), and `/proc/<pid>/schedstat` is available.
+
+So the simulator config for the runner is: base slice 1.4 ms and HZ 1000. Further behavioural changes between 6.6 and 6.17 will be added here with tags when the runner's share results are analysed.
 
 ---
 

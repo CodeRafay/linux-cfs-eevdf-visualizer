@@ -1,0 +1,14 @@
+# Output of .github/workflows/validate.yml (kernel-check job), GitHub-hosted ubuntu-24.04 runner
+date_utc=2026-10-26T19:05:24Z
+uname_r=6.17.0-1022-azure
+nproc=2
+config_hz=1000
+config_sched_debug=unknown
+config_schedstats=y
+base_slice_ns=1400000
+latency_ns=absent
+min_granularity_ns=absent
+wakeup_granularity_ns=absent
+tunable_scaling=1
+scheduler=EEVDF
+schedstat_self=148803 0 1
