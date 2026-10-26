@@ -6,36 +6,11 @@ jobs:
   kernel-check:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - name: Inspect kernel and scheduler
         run: |
-          set -u
-          out=kernel-check.txt
-          cfg() { v=$(grep -E "^$1=" /boot/config-$(uname -r) 2>/dev/null | cut -d= -f2); echo "${v:-unknown}"; }
-          {
-            echo "date_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            echo "uname_r=$(uname -r)"
-            echo "nproc=$(nproc)"
-            echo "config_hz=$(cfg CONFIG_HZ)"
-            echo "config_sched_debug=$(cfg CONFIG_SCHED_DEBUG)"
-            echo "config_schedstats=$(cfg CONFIG_SCHEDSTATS)"
-          } > "$out"
-
-          # debugfs tells us which scheduler is running (docs/SCHEDULERS.md §1.5)
-          mountpoint -q /sys/kernel/debug || sudo mount -t debugfs none /sys/kernel/debug
-          d=/sys/kernel/debug/sched
-          for f in base_slice_ns latency_ns min_granularity_ns wakeup_granularity_ns tunable_scaling; do
-            echo "$f=$(sudo cat $d/$f 2>/dev/null || echo absent)" >> "$out"
-          done
-          if sudo test -e $d/base_slice_ns; then sched=EEVDF
-          elif sudo test -e $d/latency_ns; then sched=CFS
-          else sched=unknown; fi
-          echo "scheduler=$sched" >> "$out"
-
-          # schedstat must work for the share measurements
-          echo "schedstat_self=$(cat /proc/self/schedstat 2>/dev/null || echo absent)" >> "$out"
-
-          cat "$out"
-          { echo '```'; cat "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          sudo bash packages/bench/kernel-check.sh | tee kernel-check.txt
+          { echo '```'; cat kernel-check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: kernel-check

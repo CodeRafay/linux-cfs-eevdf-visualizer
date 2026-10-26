@@ -97,12 +97,30 @@ sudo ls /sys/kernel/debug/sched/    # base_slice_ns → EEVDF; latency_ns + min_
 rm -rf ~/WSL2-Linux-Kernel
 ```
 
-```powershell
-wsl --shutdown
-wsl --manage Ubuntu-22.04 --set-sparse true
+Deleting files inside WSL does not shrink the virtual disk (`ext4.vhdx`) on C:. The kickoff plan used sparse mode for this, but WSL 2.6.3 refuses it:
+
+```
+> wsl --manage Ubuntu-22.04 --set-sparse true
+Sparse VHD support is currently disabled due to potential data corruption.
+To force a distribution to use a sparse vhd, please run:
+wsl.exe --manage <DistributionName> --set-sparse true --allow-unsafe
 ```
 
-Sparse mode lets the WSL virtual disk (`ext4.vhdx`) return freed space to C:.
+We do **not** use `--allow-unsafe`. To get the space back, compact the disk offline after `wsl --shutdown`: use `Optimize-VHD -Mode Full` (needs the Hyper-V PowerShell module) or `diskpart` → `select vdisk file=…\ext4.vhdx` → `compact vdisk`. Back up the distro first (`wsl --export`).
+
+On the reference machine, the build grew the VHDX by about 4.8 GB.
+
+## 2a. Kernel checks recorded
+
+`packages/bench/kernel-check.sh` (run as root) prints the kernel, vCPU count, HZ and scheduler tunables. The GitHub workflow runs the same script. Results are in `results/kernel-check/`:
+
+| File | Scheduler | HZ | Tunables |
+|---|---|---|---|
+| `wsl-5.15.167.4_2026-10-26.txt` | CFS | 100 | latency 24 ms, min_gran 3 ms, wakeup_gran 4 ms |
+| `wsl-6.6.87.2_2026-10-26.txt` | EEVDF | 250 | base_slice 3 ms |
+| `github-ubuntu-24.04_2026-10-26.txt` | EEVDF | 1000 | base_slice 1.4 ms |
+
+All three match the values derived from source in SCHEDULERS.md §1.3 and §3.4.
 
 ## 4. The experiment
 

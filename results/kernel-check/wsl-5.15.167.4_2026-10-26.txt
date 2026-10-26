@@ -1,0 +1,12 @@
+date_utc=2026-10-26T19:46:16Z
+uname_r=5.15.167.4-microsoft-standard-WSL2+
+nproc=8
+config_hz=100
+config_schedstats=y
+latency_ns=24000000
+min_granularity_ns=3000000
+wakeup_granularity_ns=4000000
+base_slice_ns=absent
+tunable_scaling=1
+scheduler=CFS
+schedstat_self=0 0 1
