@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+.vercel
+
+# Personal / process files: kept local, never pushed
+CLAUDE.md
+claude-code-kickoff-prompt.md
+docs/LEARNING.md
+docs/DEMO.md
