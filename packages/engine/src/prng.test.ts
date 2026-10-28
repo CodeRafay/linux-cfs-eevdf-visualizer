@@ -18,13 +18,14 @@ describe('mulberry32', () => {
   it('stays in [0, 1) with mean close to 0.5', () => {
     const r = mulberry32(7);
     let sum = 0;
+    let outOfRange = 0;
     const n = 100_000;
     for (let i = 0; i < n; i++) {
       const x = r();
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThan(1);
+      if (x < 0 || x >= 1) outOfRange++;
       sum += x;
     }
+    expect(outOfRange).toBe(0);
     expect(Math.abs(sum / n - 0.5)).toBeLessThan(0.01);
   });
 });

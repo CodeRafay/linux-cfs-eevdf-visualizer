@@ -26,16 +26,17 @@ describe('expand', () => {
   });
 
   it('gives safe integers, cpu/io >= 1 and no io after the last burst', () => {
+    const bad: string[] = [];
     for (const p of [spec, ...PRESETS]) {
       for (const t of expand(p, 42)) {
-        expect(Number.isSafeInteger(t.arrival) && t.arrival >= 0).toBe(true);
+        if (!(Number.isSafeInteger(t.arrival) && t.arrival >= 0)) bad.push(`${p.name}/${t.name} arrival`);
         t.bursts.forEach((b, i) => {
-          expect(Number.isSafeInteger(b.cpu) && b.cpu >= 1).toBe(true);
-          expect(Number.isSafeInteger(b.io)).toBe(true);
-          expect(b.io >= 1).toBe(i < t.bursts.length - 1);
+          const last = i === t.bursts.length - 1;
+          if (!(Number.isSafeInteger(b.cpu) && b.cpu >= 1 && Number.isSafeInteger(b.io) && b.io >= 1 === !last)) bad.push(`${p.name}/${t.name} burst ${i}`);
         });
       }
     }
+    expect(bad).toEqual([]);
   });
 
   it('samples exponential bursts with roughly the requested mean', () => {
