@@ -1,5 +1,6 @@
 export * from './prng';
 export * from './weights';
+export * from './calcDelta';
 export * from './eventQueue';
 export * from './rbtree';
 export * from './types';
