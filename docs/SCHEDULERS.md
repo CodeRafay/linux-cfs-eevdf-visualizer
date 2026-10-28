@@ -212,14 +212,20 @@ So the simulator config for the runner is: base slice 1.4 ms and HZ 1000. Furthe
 
 ## 5. Metrics (definitions)
 
-The definitions below are working definitions; the formulas will be finalised in week 2 together with their tests.
+Implemented in `packages/engine/src/metrics.ts` as a pure function of the simulation trace; each definition has a hand-computed test in `metrics.test.ts`. The window is `[0, end)`, where `end` is the simulation's `until` or the time of the last event if every task finished earlier. A task is **runnable** from its `ready` event (arrival or wakeup) until it blocks or exits, *including* the time it is running.
 
 - **CPU time** `c_i`: the total ns task *i* was running.
-- **Share**: `c_i / Σ c_j` over the measurement window. Expected share: `w_i / Σ w_j` over the tasks runnable in that window. These are exact for sets of tasks that are always runnable.
-- **Jain's fairness index**: `(Σ x_i)² / (n · Σ x_i²)`, with `x_i = share_i / expected_i`.
+- **Share**: `c_i / Σ c_j` (CPU time over busy time).
+- **Expected share**: `(∫ w_i / W(t) dt over the time i is runnable) / (time anything is runnable)`, where `W(t)` is the total weight of the runnable set at time *t* and `w_i` comes from §1.1. For tasks that are runnable for the whole window this is exactly `w_i / Σ w_j`. For tasks that sleep, it uses the runnable set the schedule actually produced, so it approximates (but is not) ideal generalised processor sharing.
+- **Jain's fairness index**: `(Σ x_i)² / (n · Σ x_i²)`, with `x_i = share_i / expected_i` over tasks with a non-zero expected share. 1 is perfectly fair; 1/n means one task got everything.
 - **Wait time**: total time a task was runnable but not running.
-- **Scheduling latency**: the time from arrival or wakeup to the first run after it. Mean, median, p95 and p99 are taken over all such events.
-- **Turnaround**: completion time minus arrival time, for tasks that finish.
-- **Throughput**: tasks finished per second of simulated time.
-- **Context switches**: the number of times the running task changes, with idle counted as a task.
-- **Max starvation gap**: the longest single interval during which a task was runnable but not running.
+- **Scheduling latency**: the time from a `ready` event to the next time the task starts running. Mean, median, p95 and p99 are taken over all such events. Percentiles use the **nearest-rank** method (`sorted[⌈p/100 · n⌉ − 1]`). A `ready` event still waiting at `end` is censored and left out.
+- **Turnaround**: exit time minus arrival time, for tasks that finish; otherwise none.
+- **Throughput**: tasks finished per second of simulated time (`end`).
+- **Context switches**: the number of changes of CPU occupant along the timeline `[0, end)`, with idle counted as an occupant. A task preempted and immediately picked again is not a switch.
+- **Max starvation gap**: the longest single interval during which a task was runnable but not running (it may end at `end`).
+
+## 6. Round Robin baseline
+
+- FIFO run queue and a fixed quantum. Preempted and woken tasks go to the tail, and a wakeup never preempts. Weights are ignored.
+- The default quantum is Linux's `SCHED_RR` time slice: `RR_TIMESLICE = (100 * HZ / 1000)` jiffies = **100 ms** (`include/linux/sched/rt.h:57` @ v6.6). It is a baseline only, not a model of the kernel's real-time class.

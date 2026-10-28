@@ -6,3 +6,4 @@ export * from './types';
 export * from './workload';
 export * from './sim';
 export * from './schedulers';
+export * from './metrics';

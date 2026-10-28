@@ -3,16 +3,16 @@ import type { Ns, TaskSpec } from './types';
 
 export const MS: Ns = 1_000_000;
 
-export type Dist = { fixed: Ns } | { uniform: [Ns, Ns] } | { exp: Ns }; // exp: mean
+export type DistSpec = { fixed: Ns } | { uniform: [Ns, Ns] } | { exp: Ns }; // exp: mean
 
 export interface TaskTemplate {
   name: string;
   count?: number; // default 1
   nice: number;
-  arrival: Dist;
+  arrival: DistSpec;
   cycles: number; // number of cpu bursts; each but the last is followed by an io sleep
-  cpu: Dist;
-  io: Dist;
+  cpu: DistSpec;
+  io: DistSpec;
 }
 
 export interface WorkloadSpec {
@@ -24,7 +24,7 @@ export interface WorkloadSpec {
 
 // Draws are rounded to integer ns. cpu/io are at least 1 ns so every burst and sleep
 // is a real event; arrival may be 0.
-function sample(rng: Rng, d: Dist, min: number): Ns {
+function sample(rng: Rng, d: DistSpec, min: number): Ns {
   let x: number;
   if ('fixed' in d) x = d.fixed;
   else if ('uniform' in d) x = randInt(rng, d.uniform[0], d.uniform[1]);
@@ -56,7 +56,7 @@ export function expand(spec: WorkloadSpec, seed: number): TaskSpec[] {
 }
 
 // Preset parameters are illustrative inputs chosen to show each behaviour, not measurements.
-const at0: Dist = { fixed: 0 };
+const at0: DistSpec = { fixed: 0 };
 const cpuHog = (name: string, nice: number, count = 1): TaskTemplate => ({
   name, count, nice, arrival: at0, cycles: 1, cpu: { fixed: 60_000 * MS }, io: { fixed: 0 },
 });
