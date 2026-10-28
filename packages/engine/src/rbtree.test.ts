@@ -96,5 +96,5 @@ describe('RBTree', () => {
       expect([...t].map((v) => v.id)).toEqual(want);
       expect(t.root?.value.minD ?? Infinity).toBe(Math.min(...live.map((x) => x.item.d)));
     }
-  });
+  }, 30_000); // full O(n) invariant check after each of 5000 ops
 });
