@@ -7,6 +7,7 @@ import type { Task, TaskSpec } from '../types';
 import { MS, PRESETS, expand } from '../workload';
 import { niceToWeight } from '../weights';
 import { Eevdf, EEVDF_DEFAULTS, floorDiv } from './eevdf';
+import { RoundRobin } from './rr';
 
 const hog = (id: number, nice = 0, arrival = 0, cpu = 60_000 * MS): TaskSpec => ({ id, name: `t${id}`, arrival, nice, bursts: [{ cpu, io: 0 }] });
 const fakeTask = (id: number, nice = 0): Task => ({ spec: hog(id, nice), weight: niceToWeight(nice), state: 'new', burstIdx: 0, burstLeft: 1 });
@@ -192,5 +193,54 @@ describe('EEVDF invariants at every step (all presets x 3 seeds x HZ 0/250)', ()
       }
       expect(worst).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe('wakeup preemption', () => {
+  // P and Q are new nice-0 tasks (v = 0, deadline 3 ms); P runs. W is a heavy (nice -10) new
+  // task: v = V = 0 and a short virtual request, so its deadline (~0.32 ms) is the earliest.
+  const setup = () => {
+    const ev = new Eevdf();
+    ev.enqueue(fakeTask(0), 0, NEW);
+    ev.enqueue(fakeTask(1), 0, NEW);
+    const p = ev.pickNext()!;
+    const w = fakeTask(2, -10);
+    return { ev, p, w };
+  };
+
+  it('RUN_TO_PARITY: an earlier-deadline wakee does not preempt an eligible curr mid-slice', () => {
+    const { ev, p, w } = setup();
+    ev.enqueue(w, 0, NEW);
+    expect(ev.view()).toMatchObject({ parity: true });
+    expect(ev.checkPreemptWakeup(p, w)).toBe(false);
+  });
+
+  it('preempts once curr has run ahead of V (ineligible), even before its deadline', () => {
+    const { ev, p, w } = setup();
+    ev.enqueue(w, 0, NEW);
+    ev.account(p, 100_000); // 0.1 ms: v = 0.1 ms > V, deadline (3 ms) not reached
+    expect(ev.view().tasks.find((t) => t.id === p.spec.id)!.eligible).toBe(false);
+    expect(ev.checkPreemptWakeup(p, w)).toBe(true);
+  });
+
+  it('does not preempt when the wakee would not be picked', () => {
+    const { ev, p } = setup();
+    ev.account(p, 100_000);
+    const late = fakeTask(3, 10); // light: long virtual request, late deadline
+    ev.enqueue(late, 0, NEW);
+    expect(ev.checkPreemptWakeup(p, late)).toBe(false);
+  });
+
+  it('preempts at once when a reschedule is already pending', () => {
+    const { ev, p, w } = setup();
+    ev.account(p, SLICE); // deadline reached with another task waiting
+    ev.enqueue(w, 0, NEW);
+    expect(ev.checkPreemptWakeup(p, w)).toBe(true);
+  });
+
+  it('gives the interactive task a lower p95 wakeup latency than RR (direction only)', () => {
+    const p = PRESETS.find((x) => x.name === 'interactive-vs-batch')!;
+    const p95 = (s: Eevdf | RoundRobin) => computeMetrics(simulate(expand(p, 1), s, { hz: 250, until: p.duration })).perTask[0]!.latency.p95;
+    expect(p95(new Eevdf())).toBeLessThan(p95(new RoundRobin()));
   });
 });

@@ -140,10 +140,13 @@ export class Eevdf implements Scheduler {
     return r;
   }
 
-  // check_preempt_wakeup (8055). Wakeup preemption by pick is added in the next commit;
-  // for now only an already pending reschedule (8090) preempts.
-  checkPreemptWakeup(): boolean {
-    return this.needResched;
+  // check_preempt_wakeup (8055): a pending reschedule wins (8090); otherwise, with curr
+  // already charged (update_curr, 8121), preempt only if the pick, with curr as a candidate,
+  // would choose the woken task (8126). RUN_TO_PARITY therefore shields an eligible curr
+  // that is still on the deadline it was picked with.
+  checkPreemptWakeup(curr: Task, woken: Task): boolean {
+    if (this.needResched) return true;
+    return this.pickEevdfEntity(this.ents.get(curr)!) === this.ents.get(woken);
   }
 
   // HZ = 0 only: the real time at which curr's vruntime reaches its deadline.
