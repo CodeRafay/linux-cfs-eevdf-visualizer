@@ -24,7 +24,7 @@ CFS-Viz models **one CPU** with one run queue. The engine is plain TypeScript wi
 | `workload.ts` | `WorkloadSpec`, `expand(spec, seed)` and the presets |
 | `sim.ts` | Discrete-event simulation loop |
 | `metrics.ts` | `computeMetrics(result)` ([SCHEDULERS.md §5](SCHEDULERS.md)) |
-| `schedulers/` | One file per scheduler, registered in `schedulers/index.ts`: `rr.ts` (baseline), `cfs.ts` ([§4.1](SCHEDULERS.md)) |
+| `schedulers/` | One file per scheduler, registered in `schedulers/index.ts`: `cfs.ts` ([§4.1](SCHEDULERS.md)), `eevdf.ts` ([§4.2](SCHEDULERS.md)), and the baselines `rr.ts` ([§6](SCHEDULERS.md)) and `mlfq.ts` ([§7](SCHEDULERS.md)) |
 
 ## Data flow
 
@@ -46,7 +46,7 @@ Events: `arrive`, `wake`, `burstEnd`, `sliceEnd`, `tick`.
 - **dispatch** → `pickNext` removes a task from the run queue and makes it current (the running task is never on the run queue, as in the kernel). The loop schedules its `burstEnd` and asks `sliceEnd` when it should be preempted.
 - **slice expiry**:
   - With `hz = 0`, a `sliceEnd` event preempts at the exact time.
-  - With `hz > 0`, a `tick` fires every `TICK_NSEC` while the CPU is busy. If the scheduler implements `tick()` (CFS: `check_preempt_tick`), it decides whether to reschedule. Otherwise preemption happens on the first tick at or after the slice end. This matches kernels with HRTICK off ([SCHEDULERS.md §1.4](SCHEDULERS.md)).
+  - With `hz > 0`, a `tick` fires every `TICK_NSEC` while the CPU is busy. If the scheduler implements `tick()` (CFS: `check_preempt_tick`; EEVDF: a reschedule requested by `update_deadline`), it decides whether to reschedule. Otherwise preemption happens on the first tick at or after the slice end. This matches kernels with HRTICK off ([SCHEDULERS.md §1.4](SCHEDULERS.md)).
 - **burstEnd** → the task sleeps for its I/O time (a `wake` event is scheduled) or exits after its last burst. Either way it leaves the scheduler through `dequeue`.
 - Before any switch, `account(curr, ran)` charges the CPU time used since the last charge (`update_curr`).
 - `burstEnd` and `sliceEnd` events carry the id of the dispatch that created them. If the task has been switched out since, the event is ignored rather than removed from the heap.

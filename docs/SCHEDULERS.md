@@ -164,15 +164,22 @@ Upstream `v5.15` and WSL `5.15.167.4` also differ in `place_entity` and `update_
   - Once `vruntime ≥ deadline`, it sets `slice = base_slice` and `deadline = vruntime + calc_delta_fair(slice)`.
   - If other tasks are runnable, it also asks for a reschedule.
   - It is called from `update_curr` (1150), which runs on every tick, so slice expiry is still tick-granular (§1.4).
-- **Placement** (`place_entity`, 4973):
-  - `v_i = V − lag'`, where `lag' = vlag · (W + w_i) / W` (the inflation keeps the task's lag the same after it joins).
-  - `deadline = v_i + vslice`, using `vslice / 2` for a brand-new task (`PLACE_DEADLINE_INITIAL`).
+- **Placement** (`place_entity`, 4974), on **every** enqueue (`enqueue_entity`, 5116):
+  - `v_i = V − lag'`, where `lag' = vlag · (W + w_i) / W`, truncated towards zero (`div_s64`). The inflation keeps the task's lag the same after it joins. W includes curr. If nothing is runnable, `lag' = 0`.
+  - `deadline = v_i + vslice`. The code halves `vslice` when `ENQUEUE_INITIAL` is set (`PLACE_DEADLINE_INITIAL`), but **in v6.6 a new task ends up with a full slice anyway**:
+    - `task_fork_fair` (12424) places it with `ENQUEUE_INITIAL`.
+    - `wake_up_new_task` then calls `activate_task(rq, p, ENQUEUE_NOCLOCK)` (core.c:4872), and `enqueue_entity` places it again without the flag.
+    - Since `vlag` is still 0, the second placement gives `v = V`, `deadline = V + vslice`.
+    - WSL 6.6.87.2 is the same (core.c:4873). Upstream passes `ENQUEUE_NOCLOCK | ENQUEUE_INITIAL` from **v6.12** (core.c:4829 @ v6.12); v6.7–v6.11 still drop the flag.
 - **Tree:** still keyed by **vruntime** (`entity_before`, 566). It is augmented with `min_deadline = min(deadline, left.min_deadline, right.min_deadline)` (`min_deadline_update`, 813).
 - **Pick** (`__pick_eevdf`, 875):
   - Choose the eligible task with the earliest virtual deadline, in O(log n), by walking the augmented tree.
   - With `RUN_TO_PARITY`, curr keeps the CPU while it is eligible and still on the deadline it had when it was picked. That deadline is stashed in `vlag` by `set_next_entity`, 5238.
   - `pick_eevdf` (969) falls back to the leftmost task, and prints an error, if the walk finds nothing.
-- **Wakeup preemption** (`check_preempt_wakeup`, 8055): `update_curr`, then preempt if `pick_eevdf(cfs_rq) == woken` (8126).
+- **Wakeup preemption** (`check_preempt_wakeup`, 8055): if a reschedule is already pending, nothing more to decide (8090). Otherwise `update_curr`, then preempt if `pick_eevdf(cfs_rq) == woken` (8126). curr is a candidate in that pick, so RUN_TO_PARITY protects it.
+- **Tick** (`entity_tick`, 5307): only `update_curr`. A reschedule comes from `update_deadline`. `NEXT_BUDDY` is off and `LAST_BUDDY` no longer exists, so `pick_next_entity` (5270) is just `pick_eevdf`.
+
+**Paper:** I. Stoica and H. Abdel-Wahab, *Earliest Eligible Virtual Deadline First: A Flexible and Accurate Mechanism for Proportional Share Resource Allocation*, Technical Report TR-95-22, Dept. of Computer Science, Old Dominion University, 1995. It is the kernel's own reference [1] in `Documentation/scheduler/sched-eevdf.rst` @ v6.17. The steady-state lag bound `−r_max < lag < max(r_max, q)` quoted in fair.c:704–706 comes from it.
 
 ### 3.3 Differences: v6.6 reference vs WSL 6.6.87.2 validation kernel
 
@@ -192,6 +199,7 @@ Verified so far:
 |---|---|---|
 | Default `sysctl_sched_base_slice` 750 000 → **700 000 ns** | v6.15 | fair.c:79 @ v6.17; v6.7–v6.14 still 750 000 |
 | `CONFIG_SCHED_DEBUG` Kconfig option removed (debugfs `sched/` is always present) | v6.15 | `lib/Kconfig.debug` @ v6.14 has it, v6.15 does not |
+| A new task keeps its half-slice first deadline (`ENQUEUE_INITIAL` passed at wakeup); modelled behind `newTaskHalfSlice` | v6.12 | core.c:4829 @ v6.12 and core.c:4868 @ v6.17; v6.7–v6.11 call `activate_task(rq, p, ENQUEUE_NOCLOCK)` |
 
 Measured on the runner (2026-10-26, `results/kernel-check/github-ubuntu-24.04_2026-10-26.txt`):
 - kernel `6.17.0-1022-azure`, 2 vCPUs, `CONFIG_HZ=1000`
@@ -226,6 +234,32 @@ Default tunables are the v6.5 base values × 4, as on the 8-vCPU WSL 5.15 valida
 - With `HZ = 0` the ideal slice is fixed when the task is dispatched. With ticks it is re-evaluated on every tick, as in the kernel.
 - vruntime is a JS integer. A nice-19 task's vruntime grows about 68× faster than real time, so a simulation stays exact for about 1.5 days of simulated time. Every test run is seconds long and checks that vruntimes are safe integers.
 
+### 4.2 EEVDF model (`packages/engine/src/schedulers/eevdf.ts`)
+
+**Modelled** (v6.6 `fair.c`, §3.2):
+- `avg_vruntime` and `entity_eligible`;
+- `update_entity_lag` with its clamp;
+- `place_entity` with lag inflation;
+- `update_curr` → `update_deadline` with the reschedule request;
+- the tree augmented with `min_deadline`;
+- a loop-for-loop port of `__pick_eevdf` including RUN_TO_PARITY, plus the leftmost fallback of `pick_eevdf`;
+- `set_next_entity`'s `vlag = deadline` marker;
+- `check_preempt_wakeup`.
+
+Defaults match the 8-vCPU WSL 6.6 validation kernel: base slice 750 000 × 4 = **3 ms** and `TICK_NSEC` for HZ 250 = 4 ms (used by the lag clamp). `newTaskHalfSlice: false` reproduces v6.6's effective new-task deadline (§3.2); the 6.17 runner config sets it to true.
+
+**V from absolute sums.** The kernel keeps `Σ(v_i − v0)·w_i` relative to `v0 = min_vruntime` so it fits in s64. The model keeps `S = Σ v_i·w_i` and `W = Σ w_i` as exact BigInts over all runnable entities, curr included. For integer `v0`:
+- `floor((S − v0·W) / W) + v0 = floor(S / W)`;
+- `S − v0·W ≥ (v_i − v0)·W ⇔ S ≥ v_i·W`.
+
+So V and every eligibility answer are identical to the kernel's. A unit test compares them with the kernel's sign-corrected formula on 1 000 random sets. `min_vruntime` is therefore not modelled. When nothing is runnable, V keeps the last leaving task's vruntime, as `min_vruntime` would.
+
+**Simplifications:**
+- No reweighting (nice changes while running), no SCHED_IDLE/BATCH, and no per-task custom slices (`sched_attr`, later kernels).
+- Post-6.6 behaviour is not modelled, except the new-task switch: delayed dequeue (v6.12) and the 0.7 ms base slice (v6.15, set it via config).
+- With `HZ = 0`, `sliceEnd` returns the exact time vruntime reaches the deadline. If curr was charged in several pieces during the slice, per-piece rounding can leave it a few ns short; it is then picked again for a few-ns run before its deadline renews.
+- The pick's tie-breaking among equal deadlines follows the tree walk, as in the kernel. The simulation puts curr back in the tree before picking (the non-group path of `pick_next_task_fair`) rather than offering it as a separate candidate. The candidate set is the same; RUN_TO_PARITY is still applied in `check_preempt_wakeup`, where the kernel applies it.
+
 ## 5. Metrics (definitions)
 
 Implemented in `packages/engine/src/metrics.ts` as a pure function of the simulation trace; each definition has a hand-computed test in `metrics.test.ts`. The window is `[0, end)`, where `end` is the simulation's `until` or the time of the last event if every task finished earlier. A task is **runnable** from its `ready` event (arrival or wakeup) until it blocks or exits, *including* the time it is running.
@@ -245,3 +279,23 @@ Implemented in `packages/engine/src/metrics.ts` as a pure function of the simula
 
 - FIFO run queue and a fixed quantum. Preempted and woken tasks go to the tail, and a wakeup never preempts. Weights are ignored.
 - The default quantum is Linux's `SCHED_RR` time slice: `RR_TIMESLICE = (100 * HZ / 1000)` jiffies = **100 ms** (`include/linux/sched/rt.h:57` @ v6.6). It is a baseline only, not a model of the kernel's real-time class.
+
+## 7. MLFQ baseline (`packages/engine/src/schedulers/mlfq.ts`)
+
+The rules are those of R. H. and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, v1.10, ch. 8 "Scheduling: The Multi-Level Feedback Queue", §8.6:
+1. If Priority(A) > Priority(B), A runs.
+2. Equal priorities run round-robin with that queue's quantum.
+3. A new job starts at the top.
+4. Once a job uses up its allotment at a level, however many times it gave up the CPU, it moves down one level.
+5. After every period S, all jobs move to the top.
+
+Defaults:
+- **3 levels, quanta 10 / 20 / 40 ms**, as in OSTEP Figure 8.6, with an allotment of one quantum per level.
+- **S = 1 s**: the chapter cites Solaris TS as boosting "around every 1 second or so".
+
+These are illustrative baseline inputs, not kernel values. Nice values are ignored.
+
+Modelling choices:
+- CPU usage at a level is kept across sleeps (Rule 4).
+- A woken job goes to the tail of its level and preempts a lower-level job (Rule 1).
+- The boost is applied at the first scheduling event at or after each multiple of S, and keeps queue order. While the CPU is busy that is at most one tick or one quantum later.
