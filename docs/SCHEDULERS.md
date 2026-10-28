@@ -207,8 +207,24 @@ So the simulator config for the runner is: base slice 1.4 ms and HZ 1000. Furthe
 - One CPU, one run queue, SCHED_NORMAL tasks only. No cgroups, load balancing, PELT, or SCHED_IDLE/BATCH policies.
 - Time is integer nanoseconds. `calc_delta_fair` uses `BigInt` internally (§1.2).
 - Context switches take zero time.
-- Buddies (`NEXT_BUDDY`, `LAST_BUDDY`, `skip`) are not modelled at first. `NEXT_BUDDY` is off by default in both kernels; `LAST_BUDDY` is on in v6.5 and is listed as a known simplification for CFS.
 - **Tick granularity** (see §1.4): slice expiry is checked on a periodic tick at a configurable `HZ`. The defaults match the validation kernels: 100 for CFS, 250 for EEVDF. Setting `HZ = 0` preempts at the exact slice end, which shows the pure algorithm for teaching. Wakeup preemption is always immediate, as in the kernel.
+
+### 4.1 CFS model (`packages/engine/src/schedulers/cfs.ts`)
+
+**Modelled** (v6.5 `fair.c`): `update_curr`, `update_min_vruntime`, `__sched_period`, `sched_slice`, `place_entity` (START_DEBIT and GENTLE_FAIR_SLEEPERS), `check_preempt_tick` (with a switch for the v6.5 `ideal_runtime` cap, §2.3), `wakeup_preempt_entity` with `wakeup_gran`, and `pick_next_entity` with the **next** and **last** buddies.
+- A wakeup that preempts always makes the woken task the next buddy. This happens at fair.c:8002 even though the `NEXT_BUDDY` feature is off; that feature only controls an extra, earlier marking.
+- `LAST_BUDDY` marks the preempted task once `nr_running ≥ sched_nr_latency` (fair.c:8023).
+- Buddies are cleared on dequeue (4955), on pick (5038) and on a tick reschedule (5013).
+
+Default tunables are the v6.5 base values × 4, as on the 8-vCPU WSL 5.15 validation kernel: latency 24 ms, min granularity 3 ms, wakeup granularity 4 ms, `sched_nr_latency` 8.
+
+**Simplifications:**
+- `min_vruntime` starts at 0. The kernel starts at `−2^20` (`init_cfs_rq`, fair.c:12397) so that u64 wraparound is exercised early; plain integers have no wraparound to exercise.
+- Parents are not modelled. A new task starts from `min_vruntime` instead of its parent's vruntime (`task_fork_fair`, 12179), then START_DEBIT adds its virtual slice. `sysctl_sched_child_runs_first` (off by default) is not modelled.
+- The skip buddy (set only by `sched_yield()`) is not modelled.
+- The long-sleeper reset in `place_entity` (sleeps longer than ~104 days) is not modelled. Simulations are far shorter than that.
+- With `HZ = 0` the ideal slice is fixed when the task is dispatched. With ticks it is re-evaluated on every tick, as in the kernel.
+- vruntime is a JS integer. A nice-19 task's vruntime grows about 68× faster than real time, so a simulation stays exact for about 1.5 days of simulated time. Every test run is seconds long and checks that vruntimes are safe integers.
 
 ## 5. Metrics (definitions)
 

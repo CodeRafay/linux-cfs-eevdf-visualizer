@@ -9,4 +9,4 @@ export const SCHEDULERS: Record<string, () => Scheduler> = {
 };
 
 export { RoundRobin, RR_TIMESLICE } from './rr';
-export { Cfs, CFS_DEFAULTS, type CfsConfig, type CfsView } from './cfs';
+export { Cfs, CFS_DEFAULTS, wakeupPreemptEntity, type CfsConfig, type CfsView } from './cfs';

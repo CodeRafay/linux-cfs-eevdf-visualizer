@@ -5,7 +5,8 @@ import { Simulation, simulate } from '../sim';
 import type { Task, TaskSpec } from '../types';
 import { MS, PRESETS, expand } from '../workload';
 import { niceToWeight } from '../weights';
-import { Cfs, CFS_DEFAULTS } from './cfs';
+import { Cfs, CFS_DEFAULTS, wakeupPreemptEntity } from './cfs';
+import { RoundRobin } from './rr';
 
 const hog = (id: number, nice = 0, arrival = 0, cpu = 60_000 * MS): TaskSpec => ({ id, name: `t${id}`, arrival, nice, bursts: [{ cpu, io: 0 }] });
 const fakeTask = (id: number, nice = 0): Task => ({ spec: hog(id, nice), weight: niceToWeight(nice), state: 'new', burstIdx: 0, burstLeft: 1 });
@@ -82,12 +83,11 @@ describe('CFS scheduling', () => {
     const sim = new Simulation([hog(0), hog(1)], new Cfs(), { hz: 0, until: 200 * MS });
     sim.run();
     const lens = runs(sim).slice(0, -1).map((r) => r.end - r.start);
-    // Task 0 was dispatched while alone (slice = whole latency); after that every turn is
-    // the two-task slice. Task 1 then runs several turns in a row: it arrived with a smaller
-    // START_DEBIT (12 ms vs 24 ms), so its vruntime starts behind.
-    expect(lens[0]).toBe(23_999_994);
-    expect(new Set(lens.slice(1))).toEqual(new Set([11_999_994]));
-    expect(runs(sim).slice(1, 5).map((r) => r.taskId)).toEqual([1, 1, 1, 1]);
+    // Task 0 starts alone and pays a 24 ms START_DEBIT; task 1 arrives at the same instant
+    // with a 12 ms debit, is 12 ms behind (> 4 ms gran) and preempts at once. It runs two
+    // turns until its vruntime passes task 0's, then they alternate in two-task slices.
+    expect(new Set(lens)).toEqual(new Set([11_999_994]));
+    expect(runs(sim).slice(0, 6).map((r) => r.taskId)).toEqual([1, 1, 0, 1, 0, 1]);
   });
 
   it('places a new task at min_vruntime + its virtual slice (START_DEBIT)', () => {
@@ -120,5 +120,108 @@ describe('CFS scheduling', () => {
     const p = PRESETS.find((x) => x.name === 'mixed')!;
     const go = () => JSON.stringify(simulate(expand(p, 3), new Cfs(), { hz: 100, until: 1000 * MS }));
     expect(go()).toBe(go());
+  });
+});
+
+describe('wakeup placement (place_entity, GENTLE_FAIR_SLEEPERS)', () => {
+  // a: vruntime 23999994 (START_DEBIT, alone); b: 11999994 (debit with 2 tasks). b runs, a sleeps.
+  const setup = () => {
+    const cfs = new Cfs();
+    const a = fakeTask(0);
+    const b = fakeTask(1);
+    cfs.enqueue(a, 0, { wakeup: false, initial: true });
+    cfs.enqueue(b, 0, { wakeup: false, initial: true });
+    expect(cfs.pickNext()).toBe(b);
+    cfs.dequeue(a, 0, true);
+    expect(cfs.vruntimeOf(a)).toBe(23_999_994);
+    return { cfs, a, b };
+  };
+
+  it('clamps a long sleeper to min_vruntime - latency/2', () => {
+    const { cfs, a, b } = setup();
+    cfs.account(b, 100 * MS); // min_vruntime = 11999994 + 100 ms
+    cfs.enqueue(a, 0, { wakeup: true, initial: false });
+    expect(cfs.vruntimeOf(a)).toBe(111_999_994 - 12 * MS);
+  });
+
+  it('lets a short sleeper keep its own vruntime', () => {
+    const { cfs, a, b } = setup();
+    cfs.account(b, 5 * MS); // min_vruntime - 12 ms = 4999994 < 23999994
+    cfs.enqueue(a, 0, { wakeup: true, initial: false });
+    expect(cfs.vruntimeOf(a)).toBe(23_999_994);
+  });
+});
+
+describe('wakeup preemption', () => {
+  it('preempts only when the woken task is behind by more than wakeup_gran', () => {
+    const gran = 4 * MS;
+    expect(wakeupPreemptEntity(100, 100, 0, gran)).toBe(-1);
+    expect(wakeupPreemptEntity(gran, 0, 0, gran)).toBe(0);
+    expect(wakeupPreemptEntity(gran + 1, 0, 0, gran)).toBe(1);
+  });
+
+  it('gives a lighter woken task a larger granularity (wakeup_gran uses its weight)', () => {
+    expect(calcDeltaFair(4 * MS, 5)).toBe(12_226_865); // 4e6 * 3282124288 >> 30
+    expect(wakeupPreemptEntity(10 * MS, 0, 0, 4 * MS)).toBe(1);
+    expect(wakeupPreemptEntity(10 * MS, 0, 5, 4 * MS)).toBe(0);
+  });
+
+  it('a long sleeper preempts a CPU hog as soon as it wakes', () => {
+    const sleeper: TaskSpec = { id: 1, name: 's', arrival: 0, nice: 0, bursts: [{ cpu: MS, io: 200 * MS }, { cpu: MS, io: 0 }] };
+    const r = simulate([hog(0), sleeper], new Cfs(), { hz: 100, until: 400 * MS });
+    const wake = r.trace.find((e) => e.type === 'ready' && e.cause === 'wake')!;
+    expect(r.trace).toContainEqual({ type: 'decision', time: (wake as { time: number }).time, picked: 1, reason: 'wake' });
+  });
+});
+
+describe('buddies', () => {
+  // A runs far ahead; L waits at vruntime 11999994; W arrives with START_DEBIT and preempts A.
+  const scenario = (wNice: number) => {
+    const cfs = new Cfs();
+    const [a, l, w] = [fakeTask(0), fakeTask(1), fakeTask(2, wNice)];
+    cfs.enqueue(a, 0, { wakeup: false, initial: true });
+    cfs.pickNext();
+    cfs.enqueue(l, 0, { wakeup: false, initial: true });
+    cfs.account(a, 100 * MS);
+    cfs.enqueue(w, 0, { wakeup: false, initial: true });
+    expect(cfs.checkPreemptWakeup(a, w)).toBe(true);
+    expect(cfs.view()).toMatchObject({ next: 2, last: null }); // last buddy needs >= 8 runnable
+    cfs.putPrev(a);
+    const gap = cfs.vruntimeOf(w)! - cfs.vruntimeOf(l)!;
+    return { cfs, picked: cfs.pickNext()!.spec.id, gap, gran: calcDeltaFair(CFS_DEFAULTS.wakeupGranularity, wNice) };
+  };
+
+  it('picks the next buddy over the leftmost when it is within wakeup_gran', () => {
+    const { cfs, picked, gap, gran } = scenario(5); // vslice ~10.3 ms < gran ~12.2 ms
+    expect(gap).toBeLessThanOrEqual(gran);
+    expect(picked).toBe(2);
+    expect(cfs.view().next).toBeNull(); // cleared by set_next_entity
+  });
+
+  it('falls back to the leftmost when the next buddy is too far right', () => {
+    const { cfs, picked, gap, gran } = scenario(0); // vslice 8 ms > gran 4 ms
+    expect(gap).toBeGreaterThan(gran);
+    expect(picked).toBe(1);
+    expect(cfs.view().next).toBe(2);
+  });
+
+  it('marks the preempted task as last buddy once nr_running >= 8', () => {
+    const cfs = new Cfs();
+    const tasks = Array.from({ length: 8 }, (_, i) => fakeTask(i));
+    tasks.forEach((t) => cfs.enqueue(t, 0, { wakeup: false, initial: true }));
+    const curr = cfs.pickNext()!;
+    cfs.account(curr, 500 * MS);
+    const w = fakeTask(8);
+    cfs.enqueue(w, 0, { wakeup: false, initial: true });
+    expect(cfs.checkPreemptWakeup(curr, w)).toBe(true);
+    expect(cfs.view()).toMatchObject({ next: 8, last: curr.spec.id });
+  });
+});
+
+describe('CFS vs RR (direction only)', () => {
+  it('gives the interactive task a lower p95 wakeup latency than RR', () => {
+    const p = PRESETS.find((x) => x.name === 'interactive-vs-batch')!;
+    const p95 = (s: Cfs | RoundRobin) => computeMetrics(simulate(expand(p, 1), s, { hz: 100, until: p.duration })).perTask[0]!.latency.p95;
+    expect(p95(new Cfs())).toBeLessThan(p95(new RoundRobin()));
   });
 });

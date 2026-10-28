@@ -35,7 +35,18 @@ interface Entity {
 export interface CfsView extends SchedulerView {
   minVruntime: Ns;
   curr: number | null;
+  next: number | null; // next buddy
+  last: number | null; // last buddy
   vruntime: Record<number, Ns>;
+}
+
+// wakeup_preempt_entity (7885): should `se` run instead of `curr`?
+// -1: se is not behind curr; 1: se is behind by more than the wakeup granularity, converted
+// to se's virtual time (wakeup_gran, 7850: a lighter se gets a larger gran); 0: in between.
+export function wakeupPreemptEntity(currVruntime: Ns, seVruntime: Ns, seNice: number, wakeupGranularity: Ns): -1 | 0 | 1 {
+  const vdiff = currVruntime - seVruntime;
+  if (vdiff <= 0) return -1;
+  return vdiff > calcDeltaFair(wakeupGranularity, seNice) ? 1 : 0;
 }
 
 export class Cfs implements Scheduler {
@@ -46,6 +57,10 @@ export class Cfs implements Scheduler {
   minVruntime: Ns = 0;
   private readonly ents = new Map<Task, Entity>();
   private curr: Entity | null = null;
+  // Buddies: hints that override the leftmost pick if that is within wakeup_gran (5117-5127).
+  // The skip buddy needs sched_yield(), which is not modelled.
+  private next: Entity | null = null;
+  private last: Entity | null = null;
   private nrRunning = 0; // includes curr
   private load = 0; // sum of runnable weights, includes curr
 
@@ -72,6 +87,7 @@ export class Cfs implements Scheduler {
     if (se.node) this.tree.remove(se.node);
     se.node = null;
     se.onRq = false;
+    this.clearBuddies(se); // dequeue_entity (4955)
     this.nrRunning--;
     this.load -= t.weight;
     if (this.curr === se) this.curr = null;
@@ -79,12 +95,16 @@ export class Cfs implements Scheduler {
     if (!sleep) this.ents.delete(t);
   }
 
-  // pick_next_entity (5084) + set_next_entity (5036): take the leftmost task out of the tree.
+  // pick_next_entity (5084): the leftmost task, unless the next or last buddy is within
+  // wakeup_gran of it. Then set_next_entity (5036): take it out of the tree.
   pickNext(): Task | null {
-    const left = this.tree.min();
+    const left = this.tree.min()?.value;
     if (!left) return null;
-    const se = left.value;
-    this.tree.remove(left);
+    const closeEnough = (b: Entity | null) =>
+      b !== null && wakeupPreemptEntity(b.vruntime, left.vruntime, b.task.spec.nice, this.cfg.wakeupGranularity) < 1;
+    const se = closeEnough(this.next) ? this.next! : closeEnough(this.last) ? this.last! : left;
+    this.clearBuddies(se);
+    this.tree.remove(se.node!);
     se.node = null;
     se.prevSumExec = se.sumExec;
     this.curr = se;
@@ -112,7 +132,10 @@ export class Cfs implements Scheduler {
     const se = this.ents.get(t)!;
     const ideal = this.idealRuntime(se);
     const ran = se.sumExec - se.prevSumExec;
-    if (ran > ideal) return true;
+    if (ran > ideal) {
+      this.clearBuddies(se); // 5013: don't let a buddy hint hand the CPU straight back
+      return true;
+    }
     if (ran < this.cfg.minGranularity) return false;
     const left = this.tree.min();
     if (!left) return false;
@@ -126,8 +149,17 @@ export class Cfs implements Scheduler {
     return now + this.idealRuntime(this.ents.get(t)!);
   }
 
-  checkPreemptWakeup(): boolean {
-    return false;
+  // check_preempt_wakeup (7930); update_curr has already run (the simulation charges curr
+  // before enqueue). A preempting wakee always becomes the next buddy (8002, independent of
+  // the NEXT_BUDDY feature); with nr_running >= sched_nr_latency the preempted task becomes
+  // the last buddy (LAST_BUDDY, 8023).
+  checkPreemptWakeup(curr: Task, woken: Task): boolean {
+    const se = this.ents.get(curr)!;
+    const pse = this.ents.get(woken)!;
+    if (wakeupPreemptEntity(se.vruntime, pse.vruntime, woken.spec.nice, this.cfg.wakeupGranularity) !== 1) return false;
+    this.next = pse;
+    if (this.nrRunning >= this.cfg.nrLatency) this.last = se;
+    return true;
   }
 
   // sched_slice (741): this task's weighted part of the period, at least min_granularity.
@@ -152,6 +184,8 @@ export class Cfs implements Scheduler {
       runqueue: [...this.tree].map((se) => se.task.spec.id),
       minVruntime: this.minVruntime,
       curr: this.curr ? this.curr.task.spec.id : null,
+      next: this.next ? this.next.task.spec.id : null,
+      last: this.last ? this.last.task.spec.id : null,
       vruntime,
     };
   }
@@ -167,6 +201,12 @@ export class Cfs implements Scheduler {
     if (initial) vruntime += calcDeltaFair(this.sliceOf(se.task), se.task.spec.nice); // START_DEBIT: + sched_vslice
     else vruntime -= Math.floor(this.cfg.latency / 2); // GENTLE_FAIR_SLEEPERS (thresh >>= 1): at most half a latency of credit
     se.vruntime = Math.max(se.vruntime, vruntime);
+  }
+
+  // clear_buddies (4915).
+  private clearBuddies(se: Entity): void {
+    if (this.next === se) this.next = null;
+    if (this.last === se) this.last = null;
   }
 
   // update_min_vruntime (607): min of curr and leftmost, never moving backwards.
