@@ -50,5 +50,8 @@ export interface Scheduler {
   account(curr: Task, ran: Ns, now: Ns): void; // update_curr
   sliceEnd(curr: Task, now: Ns): Ns; // absolute time curr should be preempted, or Infinity
   checkPreemptWakeup(curr: Task, woken: Task, now: Ns): boolean; // check_preempt_wakeup
+  // entity_tick: called on each timer tick (HZ > 0) after account(); true = reschedule.
+  // Without it the simulation preempts once now >= sliceEnd.
+  tick?(curr: Task, now: Ns): boolean;
   view(): SchedulerView;
 }

@@ -96,9 +96,9 @@ export class Simulation {
   private onReady(t: Task, cause: 'arrive' | 'wake'): void {
     t.state = 'runnable';
     this.trace.push({ type: 'ready', time: this.now, taskId: t.spec.id, cause });
+    this.charge(); // the kernel runs update_curr in enqueue_entity / task_fork_fair, before placing t
     this.scheduler.enqueue(t, this.now, { wakeup: cause === 'wake', initial: cause === 'arrive' });
     if (!this.curr) return this.schedule('wake');
-    this.charge(); // the kernel runs update_curr before the wakeup-preemption check
     if (this.scheduler.checkPreemptWakeup(this.curr, t, this.now)) this.preempt('wake');
   }
 
@@ -128,7 +128,8 @@ export class Simulation {
     this.tickPending = false;
     if (!this.curr) return; // CPU idle: stop ticking until the next dispatch
     this.charge();
-    if (this.now >= this.sliceEndAt) this.preempt('slice');
+    const resched = this.scheduler.tick ? this.scheduler.tick(this.curr, this.now) : this.now >= this.sliceEndAt;
+    if (resched) this.preempt('slice');
     else this.armTick();
   }
 
