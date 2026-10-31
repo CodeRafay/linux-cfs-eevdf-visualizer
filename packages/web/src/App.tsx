@@ -7,9 +7,21 @@ import { Editor } from './components/Editor';
 import { Timeline } from './components/Timeline';
 import { DEFAULT_CONFIG, type Config } from './config';
 import { nextStepTime, prevStepTime, record } from './record';
+import { decodeState, encodeState } from './share';
+
+// The config in the URL hash (#s=...), or the default plus an error if the link is bad.
+function fromHash(): { config: Config; error: string | null } {
+  const m = /^#s=(.+)$/.exec(location.hash);
+  if (!m) return { config: DEFAULT_CONFIG, error: null };
+  const r = decodeState(m[1]!);
+  return r.ok ? { config: r.config, error: null } : { config: DEFAULT_CONFIG, error: `Could not load the shared link: ${r.error}. Showing the default workload.` };
+}
 
 export function App() {
-  const [config, setConfig] = useState<Config>(DEFAULT_CONFIG);
+  const [loaded] = useState(fromHash);
+  const [config, setConfig] = useState<Config>(loaded.config);
+  const [linkError, setLinkError] = useState(loaded.error);
+  const [copied, setCopied] = useState(false);
   const [t, setT] = useState<Ns>(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(0.01);
@@ -38,16 +50,34 @@ export function App() {
     if (playing && t >= end) setPlaying(false);
   }, [playing, t, end]);
 
+  // Keep the URL in sync (replaceState fires no hashchange); follow links pasted into this tab.
+  useEffect(() => history.replaceState(null, '', `#s=${encodeState(config)}`), [config]);
+  useEffect(() => {
+    const onHash = () => {
+      const r = fromHash();
+      setLinkError(r.error);
+      change(r.config);
+    };
+    addEventListener('hashchange', onHash);
+    return () => removeEventListener('hashchange', onHash);
+  }, []);
+  const copyLink = () => {
+    void navigator.clipboard?.writeText(location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
+
   const play = (on: boolean) => {
     if (on && t >= end) setT(0);
     setPlaying(on);
   };
 
-  const change = (c: Config) => {
+  function change(c: Config) {
     setConfig(c);
     setT(0);
     setPlaying(false);
-  };
+  }
   const step = (dir: -1 | 1) => {
     setPlaying(false);
     setT(dir > 0 ? (nextStepTime(focused, t) ?? end) : prevStepTime(focused, t));
@@ -62,7 +92,11 @@ export function App() {
         <h1 className="text-xl font-bold">CFS-Viz</h1>
         <p className="text-slate-600 dark:text-slate-400">Linux CFS (v6.5) and EEVDF (v6.6) simulator</p>
         <span className="rounded bg-amber-100 px-2 text-sm text-amber-900">Single CPU model</span>
+        <button className="ml-auto rounded border border-slate-300 px-2 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800" onClick={copyLink}>
+          {copied ? 'Link copied' : 'Copy link to this run'}
+        </button>
       </header>
+      {linkError && <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-900">{linkError}</p>}
       <Editor config={config} onChange={change} />
       <Controls t={t} end={end} playing={playing} speed={speed} windowNs={windowNs} onSeek={(v) => { setPlaying(false); setT(v); }} onPlay={play} onStep={step} onSpeed={setSpeed} onWindow={setWindowNs} />
       <div className="flex flex-col gap-3">
