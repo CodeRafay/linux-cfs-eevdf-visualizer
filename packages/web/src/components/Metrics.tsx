@@ -97,12 +97,12 @@ function ShareChart({ runs }: { runs: Run[] }) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const tasks = runs[0]!.result.tasks;
   const max = Math.max(...runs.flatMap((r) => r.metrics.perTask.flatMap((m) => [m.share, m.expectedShare])));
-  const x = scaleLinear().domain([0, max || 1]).range([LABEL, W - 90]);
+  const x = scaleLinear().domain([0, max || 1]).range([LABEL, W - (W < 500 ? 70 : 90)]);
   const group = runs.length * BAR + 8;
   return (
     <div ref={ref} className="min-w-0">
       <h3 className="text-sm font-semibold">CPU share vs expected<Explain term="expectedShare" /></h3>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         Bars top to bottom: {runs.map((r) => r.name).join(', ')}. Tick = expected share by weight over the time the task was runnable.
       </p>
       <svg width={W} height={tasks.length * group + 4} role="img" aria-label="CPU share per task">
@@ -116,7 +116,7 @@ function ShareChart({ runs }: { runs: Run[] }) {
                 <g key={r.key}>
                   <rect x={LABEL} y={y} width={Math.max(0, x(m.share) - LABEL)} height={BAR - 2} fill={taskColor(task.id)} opacity={1 - j * 0.2} />
                   <line x1={x(m.expectedShare)} x2={x(m.expectedShare)} y1={y - 1} y2={y + BAR - 1} className="stroke-current" strokeWidth={2} />
-                  <text x={x(Math.max(m.share, m.expectedShare)) + 4} y={y + BAR - 3} className="fill-slate-500 text-[9px]">{r.name} {pct(m.share)}</text>
+                  <text x={x(Math.max(m.share, m.expectedShare)) + 4} y={y + BAR - 3} className="fill-slate-500 dark:fill-slate-400 text-[9px]">{r.name} {pct(m.share)}</text>
                 </g>
               );
             })}

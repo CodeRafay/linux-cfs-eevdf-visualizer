@@ -15,10 +15,16 @@ export function Explain({ term, chip = false }: { term: Term; chip?: boolean }) 
         className={
           chip
             ? 'rounded-full border border-sky-400 px-2 py-0.5 text-xs text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-950'
-            : 'mx-1 inline-flex h-4 w-4 items-center justify-center rounded-full border border-sky-500 align-middle text-[10px] font-bold leading-none text-sky-600 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-950'
+            : 'group inline-flex h-6 w-6 items-center justify-center align-middle'
         }
       >
-        {chip ? `${e.title} ?` : '?'}
+        {chip ? (
+          `${e.title} ?`
+        ) : (
+          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-sky-500 text-[10px] font-bold leading-none text-sky-700 group-hover:bg-sky-50 dark:text-sky-300 dark:group-hover:bg-sky-950">
+            ?
+          </span>
+        )}
       </button>
       <div
         id={id}
@@ -39,7 +45,7 @@ export function Explain({ term, chip = false }: { term: Term; chip?: boolean }) 
 export function Terms({ terms }: { terms: Term[] }) {
   return (
     <div className="flex flex-wrap items-center gap-1 text-xs">
-      <span className="text-slate-500">Key terms:</span>
+      <span className="text-slate-500 dark:text-slate-400">Key terms:</span>
       {terms.map((t) => <Explain key={t} term={t} chip />)}
     </div>
   );

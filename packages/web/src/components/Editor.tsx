@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { HZ_OPTIONS, MAX_SCHEDULERS, type Config } from '../config';
 import { toNs, validate } from '../share';
 import { Explain } from './Explain';
-import type { Term } from '../explain';
+import { EXPLAIN, type Term } from '../explain';
 
 interface Props {
   config: Config;
@@ -50,12 +50,12 @@ export function Editor({ config, onChange }: Props) {
             <label key={key} className="flex items-center gap-1">
               <input type="checkbox" checked={config.schedulers.includes(key)} onChange={() => toggle(key)} />
               {make().name}
-              <Explain term={key as Term} />
+              {key in EXPLAIN && <Explain term={key as Term} />}
             </label>
           ))}
         </fieldset>
       </div>
-      <p className="text-slate-500">{config.workload.description}</p>
+      <p className="text-slate-500 dark:text-slate-400">{config.workload.description}</p>
       <TaskEditor config={config} onChange={onChange} />
     </div>
   );
@@ -84,14 +84,14 @@ function TaskEditor({ config, onChange }: Props) {
   return (
     <details className="rounded border border-slate-300 p-2 dark:border-slate-700">
       <summary className="cursor-pointer font-semibold">Edit tasks</summary>
-      <p className="my-1 text-xs text-slate-500">
+      <p className="my-1 text-xs text-slate-500 dark:text-slate-400">
         Times in ms. Each task runs a CPU burst, then sleeps for an I/O time, for the given number of cycles. Distributions are sampled with the seed:
         exp = exponential with that mean.
       </p>
       <div className="overflow-x-auto">
         <table>
           <thead>
-            <tr className="text-left text-xs text-slate-500">
+            <tr className="text-left text-xs text-slate-500 dark:text-slate-400">
               {(['name', 'count', 'nice', 'arrival', 'cpu burst', 'io sleep', 'cycles', ''] as const).map((h) => (
                 <th key={h} className="px-1 font-normal">{h}{h === 'nice' && <Explain term="nice" />}{h === 'cpu burst' && <Explain term="task" />}</th>
               ))}

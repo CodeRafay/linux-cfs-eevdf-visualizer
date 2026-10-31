@@ -29,9 +29,9 @@ export function Controls({ t, end, playing, speed, windowNs, onSeek, onPlay, onS
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <button className={btn} onClick={() => onSeek(0)} aria-label="Back to start">⏮</button>
-      <button className={btn} onClick={() => onStep(-1)} aria-label="Previous event">◀ step</button>
+      <button className={btn} onClick={() => onStep(-1)} aria-label="Step back to the previous event">◀ step</button>
       <button className={btn} onClick={() => onPlay(!playing)} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '⏸ pause' : '▶ play'}</button>
-      <button className={btn} onClick={() => onStep(1)} aria-label="Next event">step ▶</button>
+      <button className={btn} onClick={() => onStep(1)} aria-label="Step forward to the next event">step ▶</button>
       <Explain term="step" />
       <label className="flex items-center gap-1">
         speed

@@ -30,7 +30,7 @@ export function BenchView() {
           {bench.presets.map((p) => <option key={p.name}>{p.name}</option>)}
         </select>
       </label>
-      <p className="text-sm text-slate-500">{preset.description}</p>
+      <p className="text-sm text-slate-500 dark:text-slate-400">{preset.description}</p>
       <Legend keys={preset.schedulers.map((s) => [s.key, s.name])} />
       <LatencyChart preset={preset} />
       <div className="overflow-x-auto">
@@ -109,22 +109,24 @@ function LatencyChart({ preset }: { preset: BenchSummary['presets'][number] }) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const groups = preset.schedulers[0]!.templates.map((t, i) => ({ name: t.name, bars: preset.schedulers.map((s) => ({ s, t: s.templates[i]! })) }));
   const max = Math.max(1, ...groups.flatMap((g) => g.bars.flatMap(({ t }) => [t.latencyP95Ns ?? 0, t.latencyP99Ns ?? 0])));
-  const x = scaleLinear().domain([0, max]).range([LABEL, W - 150]).nice();
+  const narrow = W < 500;
+  const label = narrow ? 80 : LABEL;
+  const x = scaleLinear().domain([0, max]).range([label, W - (narrow ? 120 : 150)]).nice();
   const groupH = preset.schedulers.length * (BAR + GAP) + 14;
   return (
     <div ref={ref} className="min-w-0">
-      <h3 className="text-sm font-semibold">Scheduling latency by task group<Explain term="latency" /></h3>
-      <p className="text-xs text-slate-500">Bar = p95, tick = p99 (mean over seeds and tasks of each task&apos;s percentile). Shorter is snappier.</p>
+      <h2 className="text-sm font-semibold">Scheduling latency by task group<Explain term="latency" /></h2>
+      <p className="text-xs text-slate-500 dark:text-slate-400">Bar = p95, tick = p99 (mean over seeds and tasks of each task&apos;s percentile). Shorter is snappier.</p>
       <svg width={W} height={groups.length * groupH + 20} role="img" aria-label={`Latency p95 and p99 per task group for ${preset.name}`}>
-        {x.ticks(5).map((v) => (
+        {x.ticks(narrow ? 3 : 5).map((v) => (
           <g key={v}>
             <line x1={x(v)} x2={x(v)} y1={0} y2={groups.length * groupH} className="stroke-slate-200 dark:stroke-slate-800" />
-            <text x={x(v)} y={groups.length * groupH + 14} textAnchor="middle" className="fill-slate-500 text-[10px]">{fmtMs(v, 0)}</text>
+            <text x={x(v)} y={groups.length * groupH + 14} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">{fmtMs(v, 0)}</text>
           </g>
         ))}
         {groups.map((g, gi) => (
           <g key={g.name} transform={`translate(0, ${gi * groupH + 6})`}>
-            <text x={LABEL - 8} y={(preset.schedulers.length * (BAR + GAP)) / 2 + 4} textAnchor="end" className="fill-current text-xs">{g.name}</text>
+            <text x={label - 8} y={(preset.schedulers.length * (BAR + GAP)) / 2 + 4} textAnchor="end" className="fill-current text-xs">{g.name}</text>
             {g.bars.map(({ s, t }, j) => {
               const y = j * (BAR + GAP);
               const p95 = t.latencyP95Ns ?? 0;
@@ -132,7 +134,7 @@ function LatencyChart({ preset }: { preset: BenchSummary['presets'][number] }) {
               return (
                 <g key={s.key}>
                   <title>{`${s.name} · ${g.name}: p95 ${ms(t.latencyP95Ns)}, p99 ${ms(t.latencyP99Ns)}`}</title>
-                  <rect x={LABEL} y={y} width={Math.max(1, x(p95) - LABEL)} height={BAR} rx={2} fill={schedulerColor(s.key)} />
+                  <rect x={label} y={y} width={Math.max(1, x(p95) - label)} height={BAR} rx={2} fill={schedulerColor(s.key)} />
                   <line x1={x(p99)} x2={x(p99)} y1={y - 1} y2={y + BAR + 1} className="stroke-current" strokeWidth={2} />
                   <text x={Math.max(x(p95), x(p99)) + 6} y={y + BAR - 2} className="fill-slate-600 text-[10px] dark:fill-slate-400">
                     {s.name} {ms(t.latencyP95Ns)} / {ms(t.latencyP99Ns)}

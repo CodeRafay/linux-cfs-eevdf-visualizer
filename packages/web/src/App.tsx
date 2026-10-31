@@ -1,5 +1,5 @@
-import { expand, type Ns } from '@linux-cfs-eevdf-visualizer/engine';
-import { useEffect, useMemo, useState } from 'react';
+import type { Ns } from '@linux-cfs-eevdf-visualizer/engine';
+import { useEffect, useState } from 'react';
 import { Controls } from './components/Controls';
 import { Detail } from './components/Detail';
 import { Metrics } from './components/Metrics';
@@ -9,8 +9,9 @@ import { Explain } from './components/Explain';
 import { Timeline } from './components/Timeline';
 import { ValidationView } from './components/ValidationView';
 import { DEFAULT_CONFIG, type Config } from './config';
-import { nextStepTime, prevStepTime, record } from './record';
+import { nextStepTime, prevStepTime } from './record';
 import { decodeState, encodeState } from './share';
+import { useRuns } from './useRuns';
 
 // The config in the URL hash (#s=...), or the default plus an error if the link is bad.
 function fromHash(): { config: Config; error: string | null } {
@@ -38,12 +39,9 @@ export function App() {
   const [windowNs, setWindowNs] = useState<Ns>(50e6);
   const [focus, setFocus] = useState(0);
 
-  const runs = useMemo(() => {
-    const tasks = expand(config.workload, config.seed);
-    return config.schedulers.map((key) => record(tasks, key, config.hz, config.workload.duration));
-  }, [config]);
-  const end = Math.max(...runs.map((r) => r.result.end));
-  const focused = runs[Math.min(focus, runs.length - 1)]!;
+  const runs = useRuns(config); // null while the worker simulates
+  const end = runs ? Math.max(...runs.map((r) => r.result.end)) : 0;
+  const focused = runs?.[Math.min(focus, runs.length - 1)];
 
   useEffect(() => {
     if (!playing) return;
@@ -89,6 +87,7 @@ export function App() {
     setPlaying(false);
   }
   const step = (dir: -1 | 1) => {
+    if (!focused) return;
     setPlaying(false);
     setT(dir > 0 ? (nextStepTime(focused, t) ?? end) : prevStepTime(focused, t));
   };
@@ -100,7 +99,7 @@ export function App() {
     <div className="mx-auto flex max-w-6xl flex-col gap-3 p-4">
       <header className="flex flex-wrap items-baseline gap-x-3">
         <h1 className="text-xl font-bold">Linux CFS &amp; EEVDF Visualizer</h1>
-        <p className="text-slate-600 dark:text-slate-400">Linux CFS (v6.5) and EEVDF (v6.6) simulator</p>
+        <p className="text-slate-600 dark:text-slate-400">models kernel v6.5 (CFS) and v6.6 (EEVDF)</p>
         <span className="rounded bg-amber-100 px-2 text-sm text-amber-900">Single CPU model</span>
         <button className="ml-auto rounded border border-slate-300 px-2 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800" onClick={copyLink}>
           {copied ? 'Link copied' : 'Copy link to this run'}
@@ -137,30 +136,40 @@ export function App() {
         {TABS.map(([k, label]) => (
           <button
             key={k}
+            id={`tab-${k}`}
             role="tab"
             aria-selected={tab === k}
+            aria-controls="tabpanel"
             onClick={() => setTab(k)}
-            className={`-mb-px rounded-t border px-3 py-1.5 text-sm ${tab === k ? 'border-slate-300 border-b-white bg-white font-semibold dark:border-slate-700 dark:border-b-slate-950 dark:bg-slate-950' : 'border-transparent text-slate-500 hover:text-current'}`}
+            className={`-mb-px rounded-t border px-3 py-1.5 text-sm ${tab === k ? 'border-slate-300 border-b-white bg-white font-semibold dark:border-slate-700 dark:border-b-slate-950 dark:bg-slate-950' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-current'}`}
           >
             {label}
           </button>
         ))}
       </nav>
-      {tab === 'bench' && <BenchView />}
-      {tab === 'kernel' && <ValidationView />}
-      {tab === 'sim' && (
-        <>
-          <Editor config={config} onChange={change} />
-          <Controls t={t} end={end} playing={playing} speed={speed} windowNs={windowNs} onSeek={(v) => { setPlaying(false); setT(v); }} onPlay={play} onStep={step} onSpeed={setSpeed} onWindow={setWindowNs} />
-          <div className="flex flex-col gap-3">
-            {runs.map((run, i) => (
-              <Timeline key={run.key} run={run} t={t} from={from} to={to} focused={run === focused} onFocus={() => setFocus(i)} onSeek={(v) => { setPlaying(false); setT(v); }} />
-            ))}
-          </div>
-          <Detail run={focused} t={t} />
-          <Metrics runs={runs} config={config} />
-        </>
-      )}
+      <div id="tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex min-w-0 flex-col gap-3">
+        {tab === 'bench' && <BenchView />}
+        {tab === 'kernel' && <ValidationView />}
+        {tab === 'sim' && (
+          <>
+            <Editor config={config} onChange={change} />
+            {!runs || !focused ? (
+              <p role="status" className="rounded border border-dashed border-slate-400 p-4 text-sm text-slate-500 dark:text-slate-400">Simulating…</p>
+            ) : (
+              <>
+                <Controls t={t} end={end} playing={playing} speed={speed} windowNs={windowNs} onSeek={(v) => { setPlaying(false); setT(v); }} onPlay={play} onStep={step} onSpeed={setSpeed} onWindow={setWindowNs} />
+                <div className="flex flex-col gap-3">
+                  {runs.map((run, i) => (
+                    <Timeline key={run.key} run={run} t={t} from={from} to={to} focused={run === focused} onFocus={() => setFocus(i)} onSeek={(v) => { setPlaying(false); setT(v); }} />
+                  ))}
+                </div>
+                <Detail run={focused} t={t} />
+                <Metrics runs={runs} config={config} />
+              </>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

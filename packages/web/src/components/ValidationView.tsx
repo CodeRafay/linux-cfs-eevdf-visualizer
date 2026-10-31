@@ -26,7 +26,7 @@ export function ValidationView() {
         that kernel&apos;s own tunables. Method and limitations: <code>docs/VALIDATION.md</code>.
       </p>
       {validation.files.length === 0 ? (
-        <p className="rounded border border-dashed border-slate-400 p-4 text-sm text-slate-500">
+        <p className="rounded border border-dashed border-slate-400 p-4 text-sm text-slate-500 dark:text-slate-400">
           No real-kernel runs are committed yet. They are produced by <code>packages/bench/validate.sh</code> on each kernel and compared with{' '}
           <code>{validation.command}</code>.
         </p>
@@ -41,10 +41,10 @@ function FileBlock({ f }: { f: FileResult }) {
   const tunables = Object.entries(f.tunables).map(([k, v]) => `${k} ${(v / 1e6).toFixed(2)} ms`).join(', ');
   return (
     <article className="flex min-w-0 flex-col gap-3 rounded border border-slate-300 p-3 dark:border-slate-700">
-      <h3 className="font-semibold">
+      <h2 className="font-semibold">
         {f.env}: {f.scheduler}<Explain term={f.scheduler === 'CFS' ? 'cfs' : 'eevdf'} /> on <code className="font-normal">{f.uname}</code>
-      </h3>
-      <p className="text-xs text-slate-500">
+      </h2>
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         HZ {f.hz} · {tunables} · warm-up {f.warmupS} s, window {f.windowS} s · {f.date} · <code>{f.file}</code>
       </p>
       {f.configs.map((c) => <ConfigBlock key={c.name} c={c} scheduler={f.scheduler} />)}
@@ -55,13 +55,13 @@ function FileBlock({ f }: { f: FileResult }) {
 function ConfigBlock({ c, scheduler }: { c: ConfigResult; scheduler: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h4 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+      <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
         {CONFIG_LABEL[c.name] ?? c.name}
         <span className={`rounded px-2 py-0.5 text-xs font-normal ${c.pass ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-900'}`}>
           {c.pass ? `✓ pass: every worker within ${validation.thresholdPp} pp of the simulator` : `✗ fail: a worker is more than ${validation.thresholdPp} pp off`}
         </span>
-      </h4>
-      <p className="text-xs text-slate-500">
+      </h3>
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         {c.repeats} repeats · mean |error| {c.meanAbsErrorPp.toFixed(3)} pp, max {c.maxAbsErrorPp.toFixed(3)} pp · workers used {pct(c.utilisation.mean, 1)} of
         the CPU (lowest {pct(c.utilisation.min, 1)}; the rest went to other processes)
       </p>
@@ -105,11 +105,11 @@ const BAR = 14;
 function ShareChart({ c, color }: { c: ConfigResult; color: string }) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const max = Math.max(...c.tasks.flatMap((t) => [t.measured.max, t.simulated]));
-  const x = scaleLinear().domain([0, max]).range([LABEL, W - 170]).nice();
+  const x = scaleLinear().domain([0, max]).range([LABEL, W - (W < 500 ? 130 : 170)]).nice();
   const row = BAR + 10;
   return (
     <div ref={ref} className="min-w-0">
-      <p className="text-xs text-slate-500">Bar = kernel share (mean), whisker = min to max over repeats, tick = simulator.</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">Bar = kernel share (mean), whisker = min to max over repeats, tick = simulator.</p>
       <svg width={W} height={c.tasks.length * row + 4} role="img" aria-label="Kernel versus simulator CPU share per worker">
         {c.tasks.map((t, i) => {
           const y = i * row + 4;

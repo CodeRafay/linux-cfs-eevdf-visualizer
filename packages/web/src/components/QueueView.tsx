@@ -11,10 +11,13 @@ export function QueueView({ queues, name }: Props) {
     <div className="flex flex-col gap-1 text-sm">
       {queues.map((q) => (
         <div key={q.label} className="flex flex-wrap items-center gap-1">
-          <span className="w-44 shrink-0 text-slate-500">{q.label}</span>
+          <span className="w-44 shrink-0 text-slate-500 dark:text-slate-400">{q.label}</span>
           {q.ids.length ? q.ids.map((id) => (
-            <span key={id} className="rounded px-2 py-0.5 text-xs text-white" style={{ background: taskColor(id) }}>{name(id)}</span>
-          )) : <span className="text-xs text-slate-400">empty</span>}
+            <span key={id} className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-0.5 text-xs dark:border-slate-600">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: taskColor(id) }} />
+              {name(id)}
+            </span>
+          )) : <span className="text-xs text-slate-500 dark:text-slate-400">empty</span>}
         </div>
       ))}
     </div>

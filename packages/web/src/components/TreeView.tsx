@@ -26,7 +26,7 @@ const R = 15;
 // layout put a lone right child on the right, and they are the leaves black-height counts.
 export function TreeView({ tree, name, highlight, highlightLabel, badges = {}, dimmed = () => false }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
-  if (!tree) return <div ref={ref} className="p-4 text-slate-500">Run queue tree is empty.</div>;
+  if (!tree) return <div ref={ref} className="p-4 text-slate-500 dark:text-slate-400">Run queue tree is empty.</div>;
 
   type H = { node: TreeShape<TreeNode> | null };
   const root = hierarchy<H>({ node: tree }, (h) => (h.node ? [{ node: h.node.left }, { node: h.node.right }] : undefined));
@@ -37,7 +37,7 @@ export function TreeView({ tree, name, highlight, highlightLabel, badges = {}, d
 
   return (
     <div ref={ref} className="min-w-0 overflow-x-auto">
-      <p className="text-xs text-slate-500">Fill = node colour (red / black). Ring = task colour. Small squares = NIL leaves.</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">Fill = node colour (red / black). Ring = task colour. Small squares = NIL leaves.</p>
       <svg width={W} height={H} role="img" aria-label={`Red-black tree with ${real} queued tasks`}>
         <g transform="translate(20, 24)">
           {root.links().map((l, i) => (
@@ -54,9 +54,9 @@ export function TreeView({ tree, name, highlight, highlightLabel, badges = {}, d
                 <circle r={R} fill={n.color === 'red' ? '#dc2626' : '#111827'} stroke={taskColor(v.id)} strokeWidth={3} strokeDasharray={dimmed(v.id) ? '3 3' : undefined} />
                 <text textAnchor="middle" dy={4} className="fill-white text-[11px] font-semibold">{v.id}</text>
                 <text textAnchor="middle" y={R + 13} className="fill-current text-[11px]">{name(v.id)}</text>
-                <text textAnchor="middle" y={R + 25} className="fill-slate-500 text-[10px]">v {fmtMs(v.vruntime)}</text>
+                <text textAnchor="middle" y={R + 25} className="fill-slate-500 dark:fill-slate-400 text-[10px]">v {fmtMs(v.vruntime)}</text>
                 {v.deadline !== undefined && (
-                  <text textAnchor="middle" y={R + 37} className="fill-slate-500 text-[10px]">d {fmtMs(v.deadline)} · min {fmtMs(v.minDeadline!)}</text>
+                  <text textAnchor="middle" y={R + 37} className="fill-slate-500 dark:fill-slate-400 text-[10px]">d {fmtMs(v.deadline)} · min {fmtMs(v.minDeadline!)}</text>
                 )}
                 {hl && <text textAnchor="middle" y={-R - 10} className="fill-sky-600 text-[11px] font-semibold">{highlightLabel}</text>}
                 {badges[v.id] && <text x={R + 4} y={-R + 2} className="fill-amber-600 text-[10px] font-semibold">{badges[v.id]}</text>}
