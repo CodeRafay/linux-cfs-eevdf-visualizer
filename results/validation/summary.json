@@ -1,4 +1,369 @@
 {
   "command": "pnpm --filter @cfs-viz/bench compare",
-  "files": []
+  "files": [
+    {
+      "file": "wsl_5.15.167.4-microsoft-standard-WSL2+_2026-10-31.csv",
+      "env": "wsl",
+      "uname": "5.15.167.4-microsoft-standard-WSL2+",
+      "scheduler": "CFS",
+      "hz": 100,
+      "date": "2026-10-31T20:13:52Z",
+      "tunables": {
+        "latency_ns": 24000000,
+        "min_granularity_ns": 3000000,
+        "wakeup_granularity_ns": 4000000
+      },
+      "warmupS": 2,
+      "windowS": 10,
+      "configs": [
+        {
+          "name": "pair",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": 0,
+              "theory": 0.753495,
+              "simulated": 0.754,
+              "measured": {
+                "mean": 0.753461,
+                "sd": 0.00028,
+                "min": 0.753024,
+                "max": 0.753804
+              },
+              "errorPp": -0.0539
+            },
+            {
+              "task": 1,
+              "nice": 5,
+              "theory": 0.246505,
+              "simulated": 0.246,
+              "measured": {
+                "mean": 0.246539,
+                "sd": 0.00028,
+                "min": 0.246196,
+                "max": 0.246976
+              },
+              "errorPp": 0.0539
+            }
+          ],
+          "meanAbsErrorPp": 0.0539,
+          "maxAbsErrorPp": 0.0539,
+          "utilisation": {
+            "mean": 0.999961,
+            "min": 0.985983
+          }
+        },
+        {
+          "name": "spread",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": -10,
+              "theory": 0.675343,
+              "simulated": 0.675,
+              "measured": {
+                "mean": 0.675039,
+                "sd": 0.000391,
+                "min": 0.674366,
+                "max": 0.675727
+              },
+              "errorPp": 0.0039
+            },
+            {
+              "task": 1,
+              "nice": -5,
+              "theory": 0.220753,
+              "simulated": 0.221,
+              "measured": {
+                "mean": 0.220785,
+                "sd": 0.000329,
+                "min": 0.220302,
+                "max": 0.221294
+              },
+              "errorPp": -0.0215
+            },
+            {
+              "task": 2,
+              "nice": 0,
+              "theory": 0.072429,
+              "simulated": 0.072,
+              "measured": {
+                "mean": 0.072321,
+                "sd": 0.000436,
+                "min": 0.07195,
+                "max": 0.072962
+              },
+              "errorPp": 0.0321
+            },
+            {
+              "task": 3,
+              "nice": 5,
+              "theory": 0.023695,
+              "simulated": 0.024,
+              "measured": {
+                "mean": 0.023918,
+                "sd": 0.000322,
+                "min": 0.023035,
+                "max": 0.024254
+              },
+              "errorPp": -0.0082
+            },
+            {
+              "task": 4,
+              "nice": 10,
+              "theory": 0.00778,
+              "simulated": 0.008,
+              "measured": {
+                "mean": 0.007938,
+                "sd": 0.00016,
+                "min": 0.007485,
+                "max": 0.008016
+              },
+              "errorPp": -0.0062
+            }
+          ],
+          "meanAbsErrorPp": 0.01438,
+          "maxAbsErrorPp": 0.0321,
+          "utilisation": {
+            "mean": 0.99757,
+            "min": 0.986903
+          }
+        },
+        {
+          "name": "equal",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.333,
+              "measured": {
+                "mean": 0.333505,
+                "sd": 0.000382,
+                "min": 0.332861,
+                "max": 0.333889
+              },
+              "errorPp": 0.0505
+            },
+            {
+              "task": 1,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.333,
+              "measured": {
+                "mean": 0.333225,
+                "sd": 0.00034,
+                "min": 0.332752,
+                "max": 0.333958
+              },
+              "errorPp": 0.0225
+            },
+            {
+              "task": 2,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.334,
+              "measured": {
+                "mean": 0.333271,
+                "sd": 0.00028,
+                "min": 0.333019,
+                "max": 0.333688
+              },
+              "errorPp": -0.0729
+            }
+          ],
+          "meanAbsErrorPp": 0.048633,
+          "maxAbsErrorPp": 0.0729,
+          "utilisation": {
+            "mean": 0.999627,
+            "min": 0.988869
+          }
+        }
+      ]
+    },
+    {
+      "file": "wsl_6.6.87.2-microsoft-standard-WSL2_2026-10-31.csv",
+      "env": "wsl",
+      "uname": "6.6.87.2-microsoft-standard-WSL2",
+      "scheduler": "EEVDF",
+      "hz": 250,
+      "date": "2026-10-31T19:56:57Z",
+      "tunables": {
+        "base_slice_ns": 3000000
+      },
+      "warmupS": 2,
+      "windowS": 10,
+      "configs": [
+        {
+          "name": "pair",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": 0,
+              "theory": 0.753495,
+              "simulated": 0.7536,
+              "measured": {
+                "mean": 0.753449,
+                "sd": 0.000085,
+                "min": 0.753295,
+                "max": 0.75358
+              },
+              "errorPp": -0.0151
+            },
+            {
+              "task": 1,
+              "nice": 5,
+              "theory": 0.246505,
+              "simulated": 0.2464,
+              "measured": {
+                "mean": 0.246551,
+                "sd": 0.000085,
+                "min": 0.24642,
+                "max": 0.246705
+              },
+              "errorPp": 0.0151
+            }
+          ],
+          "meanAbsErrorPp": 0.0151,
+          "maxAbsErrorPp": 0.0151,
+          "utilisation": {
+            "mean": 0.999139,
+            "min": 0.984002
+          }
+        },
+        {
+          "name": "spread",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": -10,
+              "theory": 0.675343,
+              "simulated": 0.6756,
+              "measured": {
+                "mean": 0.67531,
+                "sd": 0.000107,
+                "min": 0.67515,
+                "max": 0.675458
+              },
+              "errorPp": -0.029
+            },
+            {
+              "task": 1,
+              "nice": -5,
+              "theory": 0.220753,
+              "simulated": 0.2204,
+              "measured": {
+                "mean": 0.22074,
+                "sd": 0.000106,
+                "min": 0.220586,
+                "max": 0.220928
+              },
+              "errorPp": 0.034
+            },
+            {
+              "task": 2,
+              "nice": 0,
+              "theory": 0.072429,
+              "simulated": 0.0724,
+              "measured": {
+                "mean": 0.072376,
+                "sd": 0.000159,
+                "min": 0.072188,
+                "max": 0.072765
+              },
+              "errorPp": -0.0024
+            },
+            {
+              "task": 3,
+              "nice": 5,
+              "theory": 0.023695,
+              "simulated": 0.0236,
+              "measured": {
+                "mean": 0.02391,
+                "sd": 0.000134,
+                "min": 0.023638,
+                "max": 0.023989
+              },
+              "errorPp": 0.031
+            },
+            {
+              "task": 4,
+              "nice": 10,
+              "theory": 0.00778,
+              "simulated": 0.008,
+              "measured": {
+                "mean": 0.007665,
+                "sd": 0.000128,
+                "min": 0.007581,
+                "max": 0.007957
+              },
+              "errorPp": -0.0335
+            }
+          ],
+          "meanAbsErrorPp": 0.02598,
+          "maxAbsErrorPp": 0.034,
+          "utilisation": {
+            "mean": 0.997976,
+            "min": 0.986641
+          }
+        },
+        {
+          "name": "equal",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.3332,
+              "measured": {
+                "mean": 0.333383,
+                "sd": 0.000092,
+                "min": 0.33321,
+                "max": 0.333488
+              },
+              "errorPp": 0.0183
+            },
+            {
+              "task": 1,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.3332,
+              "measured": {
+                "mean": 0.333308,
+                "sd": 0.000083,
+                "min": 0.33318,
+                "max": 0.333414
+              },
+              "errorPp": 0.0108
+            },
+            {
+              "task": 2,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.3336,
+              "measured": {
+                "mean": 0.33331,
+                "sd": 0.000064,
+                "min": 0.333216,
+                "max": 0.333391
+              },
+              "errorPp": -0.029
+            }
+          ],
+          "meanAbsErrorPp": 0.019367,
+          "maxAbsErrorPp": 0.029,
+          "utilisation": {
+            "mean": 0.998334,
+            "min": 0.984662
+          }
+        }
+      ]
+    }
+  ]
 }
