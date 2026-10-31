@@ -21,6 +21,13 @@ export interface RBNode<T> {
   parent: RBNode<T> | null;
 }
 
+export interface TreeShape<U> {
+  value: U;
+  color: Color;
+  left: TreeShape<U> | null;
+  right: TreeShape<U> | null;
+}
+
 export class RBTree<T> {
   root: RBNode<T> | null = null;
   private leftmost: RBNode<T> | null = null;
@@ -102,6 +109,13 @@ export class RBTree<T> {
 
   *[Symbol.iterator](): IterableIterator<T> {
     for (let n = this.leftmost; n; n = next(n)) yield n.value;
+  }
+
+  // A detached copy of the tree's structure for drawing; later changes to the tree don't affect it.
+  shape<U>(f: (value: T) => U): TreeShape<U> | null {
+    const copy = (n: RBNode<T> | null): TreeShape<U> | null =>
+      n && { value: f(n.value), color: n.color, left: copy(n.left), right: copy(n.right) };
+    return copy(this.root);
   }
 
   // Throws if any red-black, ordering, cache or augment invariant is broken. For tests.

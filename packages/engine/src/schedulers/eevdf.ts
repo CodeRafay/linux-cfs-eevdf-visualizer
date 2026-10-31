@@ -1,6 +1,6 @@
 // EEVDF, modelled on kernel/sched/fair.c @ v6.6 (docs/SCHEDULERS.md §3). Line numbers are v6.6.
 import { calcDeltaFair, sysctlFactor } from '../calcDelta';
-import { RBTree, type RBNode } from '../rbtree';
+import { RBTree, type RBNode, type TreeShape } from '../rbtree';
 import { tickNsec } from '../sim';
 import type { Ns, Scheduler, SchedulerView, Task } from '../types';
 
@@ -35,6 +35,7 @@ export interface EevdfView extends SchedulerView {
   curr: number | null;
   parity: boolean; // curr is still on the deadline it was picked with
   tasks: { id: number; vruntime: Ns; deadline: Ns; lag: Ns; eligible: boolean }[]; // runnable, incl. curr
+  tree: TreeShape<{ id: number; vruntime: Ns; deadline: Ns; minDeadline: Ns }> | null; // curr is not in it
 }
 
 // Division rounding towards -infinity, as avg_vruntime does ("left bias", 684-688).
@@ -184,6 +185,7 @@ export class Eevdf implements Scheduler {
         lag: V - se.vruntime,
         eligible: this.eligible(se),
       })),
+      tree: this.tree.shape((se) => ({ id: se.task.spec.id, vruntime: se.vruntime, deadline: se.deadline, minDeadline: se.minDeadline })),
     };
   }
 

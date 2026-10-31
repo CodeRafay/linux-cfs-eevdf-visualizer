@@ -51,6 +51,23 @@ describe('RBTree', () => {
     t.checkInvariants();
   });
 
+  it('shape() copies structure and colours, detached from later changes', () => {
+    const t = new RBTree<number>((a, b) => a < b);
+    for (const k of [5, 3, 8, 1, 4, 7, 9, 2, 6]) t.insert(k);
+    const s = t.shape((v) => v * 10)!;
+    type S = NonNullable<typeof s>;
+    const inorder = (n: S | null): number[] => (n ? [...inorder(n.left), n.value, ...inorder(n.right)] : []);
+    const same = (n: S | null, r: RBNode<number> | null): boolean =>
+      n === r || (!!n && !!r && n.value === r.value * 10 && n.color === r.color && same(n.left, r.left) && same(n.right, r.right));
+    expect(inorder(s)).toEqual([...t].map((v) => v * 10));
+    expect(same(s, t.root)).toBe(true);
+    const before = JSON.stringify(s);
+    t.insert(0);
+    t.remove(t.root!);
+    expect(JSON.stringify(s)).toBe(before);
+    expect(new RBTree<number>((a, b) => a < b).shape((v) => v)).toBeNull();
+  });
+
   // Each corruption must be caught, otherwise a passing checkInvariants() proves nothing.
   // Tree built from keys [1, 0, 2]: black root 1 with red children 0 and 2.
   const internals = (t: RBTree<Item>) => t as unknown as { leftmost: unknown; count: number };

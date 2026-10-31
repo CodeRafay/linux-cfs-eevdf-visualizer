@@ -153,6 +153,7 @@ describe('EEVDF invariants at every step (all presets x 3 seeds x HZ 0/250)', ()
             }
             // Oracle: earliest deadline among eligible queued tasks (curr excluded) ...
             const queued = v.tasks.filter((t) => t.id !== v.curr);
+            expect(v.tree?.value.minDeadline ?? Infinity).toBe(Math.min(...queued.map((t) => t.deadline)));
             const eligibleQ = queued.filter((t) => t.eligible);
             const picked = ev.pickEevdf(false);
             if (eligibleQ.length) expect(v.tasks.find((t) => t.id === picked!.spec.id)!.deadline).toBe(Math.min(...eligibleQ.map((t) => t.deadline)));

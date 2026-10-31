@@ -5,7 +5,7 @@ import { Simulation, simulate } from '../sim';
 import type { Task, TaskSpec } from '../types';
 import { MS, PRESETS, expand } from '../workload';
 import { niceToWeight } from '../weights';
-import { Cfs, CFS_DEFAULTS, wakeupPreemptEntity } from './cfs';
+import { Cfs, CFS_DEFAULTS, wakeupPreemptEntity, type CfsView } from './cfs';
 import { RoundRobin } from './rr';
 
 const hog = (id: number, nice = 0, arrival = 0, cpu = 60_000 * MS): TaskSpec => ({ id, name: `t${id}`, arrival, nice, bursts: [{ cpu, io: 0 }] });
@@ -105,8 +105,13 @@ describe('CFS scheduling', () => {
       const cfs = new Cfs();
       const sim = new Simulation(expand(p, 7), cfs, { hz: 250, until: 400 * MS });
       let prev = 0;
+      type Shape = NonNullable<CfsView['tree']>;
+      const inorder = (n: Shape | null): number[] => (n ? [...inorder(n.left), n.value.id, ...inorder(n.right)] : []);
       while (sim.step()) {
         cfs.tree.checkInvariants();
+        const view = cfs.view();
+        expect(inorder(view.tree)).toEqual(view.runqueue);
+        if (view.curr !== null) expect(view.runqueue).not.toContain(view.curr);
         expect(cfs.minVruntime).toBeGreaterThanOrEqual(prev);
         prev = cfs.minVruntime;
       }

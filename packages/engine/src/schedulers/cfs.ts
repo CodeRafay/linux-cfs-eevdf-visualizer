@@ -1,6 +1,6 @@
 // CFS, modelled on kernel/sched/fair.c @ v6.5 (docs/SCHEDULERS.md §2). Line numbers are v6.5.
 import { calcDelta, calcDeltaFair, invWeight, sysctlFactor } from '../calcDelta';
-import { RBTree, type RBNode } from '../rbtree';
+import { RBTree, type RBNode, type TreeShape } from '../rbtree';
 import type { Ns, Scheduler, SchedulerView, Task } from '../types';
 import { MS } from '../workload';
 
@@ -38,6 +38,7 @@ export interface CfsView extends SchedulerView {
   next: number | null; // next buddy
   last: number | null; // last buddy
   vruntime: Record<number, Ns>;
+  tree: TreeShape<{ id: number; vruntime: Ns }> | null; // the runqueue tree; curr is not in it
 }
 
 // wakeup_preempt_entity (7885): should `se` run instead of `curr`?
@@ -187,6 +188,7 @@ export class Cfs implements Scheduler {
       next: this.next ? this.next.task.spec.id : null,
       last: this.last ? this.last.task.spec.id : null,
       vruntime,
+      tree: this.tree.shape((se) => ({ id: se.task.spec.id, vruntime: se.vruntime })),
     };
   }
 
