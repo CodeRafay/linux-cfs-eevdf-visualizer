@@ -4,7 +4,6 @@ import { fmtMs, taskColor } from '../config';
 import { useWidth } from '../useWidth';
 
 const LABEL = 120;
-
 const ROW = 22;
 const AXIS = 36;
 

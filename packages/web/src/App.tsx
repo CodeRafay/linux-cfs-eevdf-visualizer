@@ -2,6 +2,7 @@ import { expand, type Ns } from '@cfs-viz/engine';
 import { useEffect, useMemo, useState } from 'react';
 import { Controls } from './components/Controls';
 import { Detail } from './components/Detail';
+import { Metrics } from './components/Metrics';
 import { Editor } from './components/Editor';
 import { Timeline } from './components/Timeline';
 import { DEFAULT_CONFIG, type Config } from './config';
@@ -70,6 +71,7 @@ export function App() {
         ))}
       </div>
       <Detail run={focused} t={t} />
+      <Metrics runs={runs} config={config} />
     </div>
   );
 }
