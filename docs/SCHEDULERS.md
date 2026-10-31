@@ -275,6 +275,14 @@ Implemented in `packages/engine/src/metrics.ts` as a pure function of the simula
 - **Context switches**: the number of changes of CPU occupant along the timeline `[0, end)`, with idle counted as an occupant. A task preempted and immediately picked again is not a switch.
 - **Max starvation gap**: the longest single interval during which a task was runnable but not running (it may end at `end`).
 
+### 5.1 Benchmark aggregates (`results/bench/summary.json`)
+
+`packages/bench/src/bench.ts` runs every preset under every scheduler for seeds 1–5 at HZ 250, for the preset's duration. The per-task metrics of every run are in `results/bench/tasks.csv`. The summary aggregates them:
+
+- **Run-level values** (Jain, context switches, throughput): mean and population standard deviation over the 5 seeds.
+- **Task groups:** tasks made from the same preset template (e.g. the three `batch` hogs) form one group. For each group, every metric (share, expected share, wait, latency p95/p99, max starvation) is the **mean over seeds and over the group's tasks** of the per-task value. So "p95" is the mean of the tasks' own p95s, not the p95 of the pooled samples. Tasks with no latency samples are left out of the latency means.
+- Shares and run-level values are rounded to 6 decimals, times to whole ns, so the file is identical on every machine. A test regenerates it and fails if the committed copy differs.
+
 ## 6. Round Robin baseline
 
 - FIFO run queue and a fixed quantum. Preempted and woken tasks go to the tail, and a wakeup never preempts. Weights are ignored.

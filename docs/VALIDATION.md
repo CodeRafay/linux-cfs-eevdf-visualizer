@@ -124,4 +124,41 @@ All three match the values derived from source in SCHEDULERS.md §1.3 and §3.4.
 
 ## 4. The experiment
 
-Covered in week 9: `packages/bench/validate.sh` and `compare.ts`.
+The claim checked: with CPU-bound tasks pinned to one CPU, the simulator predicts each task's CPU share as the real kernel gives it.
+
+### 4.1 Running it
+
+From the repo root inside the environment (WSL: `cd /mnt/c/.../cfs-viz`):
+
+```bash
+sudo bash packages/bench/validate.sh <env-label> [warmup_s=2] [window_s=10] [repeats=10]
+```
+
+The GitHub runner does the same in the `validate` job of the Validate workflow (manual trigger); its CSV is uploaded as the `validation` artifact. Then, on the development machine:
+
+```bash
+pnpm --filter @cfs-viz/bench compare   # reads results/validation/*.csv, writes summary.json
+```
+
+### 4.2 What the script does
+
+1. Runs `kernel-check.sh` and writes its output as `# key=value` header lines (kernel, vCPUs, HZ, debugfs tunables, scheduler). It stops if the scheduler cannot be identified.
+2. Three configurations, matching the simulator presets: **pair** (nice 0, 5), **spread** (nice −10, −5, 0, 5, 10, as `nice-spread`) and **equal** (three at nice 0).
+3. Each repeat starts one worker per nice value: `nice -n K taskset -c 0 sh -c 'while :; do :; done'`, so all compete for CPU 0. It reads each worker's nice value back and aborts on a mismatch (GNU `nice` only warns when it cannot set a value).
+4. After the warm-up it reads field 1 of `/proc/<pid>/schedstat` (time on CPU, ns) for every worker, waits for the window, reads it again, and kills the workers. The difference is the CPU time in the window. Repeats start fresh workers.
+5. Output: `results/validation/<env>_<uname -r>_<date>.csv` with columns `config,rep,task,nice,cpu_ns,window_ns`.
+
+### 4.3 How `compare.ts` scores it
+
+- **Measured share** per repeat: `cpu_i / Σ cpu`. Reported as mean, sample sd, min and max over the repeats.
+- **Simulator share:** the same workers (always runnable, arriving at 0) in the model matching the kernel, configured from **the file's own header**:
+  - CFS (5.15 only): `latency_ns`, `min_granularity_ns`, `wakeup_granularity_ns`, `sched_nr_latency` 8 and no ideal-runtime cap (§2.3 of SCHEDULERS.md). Other CFS kernels are rejected rather than guessed.
+  - EEVDF: `base_slice_ns`, `TICK_NSEC` from `CONFIG_HZ`, and the v6.12+ new-task placement on 6.12 and later (SCHEDULERS.md §3.4).
+  - The share is taken over the same window `[warmup, warmup + window)`.
+- **Theory:** `w_i / Σ w` from the weight table.
+- **Error:** measured mean − simulator, in percentage points (pp); per configuration the mean and max of |error|.
+- **Utilisation:** `Σ cpu / window` per repeat. Below 100 % means other processes also ran on CPU 0 during the window: it is reported as a measure of interference, not corrected for.
+
+### 4.4 Results
+
+To be filled in from `results/validation/summary.json` after the runs.

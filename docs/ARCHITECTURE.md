@@ -8,7 +8,7 @@ CFS-Viz models **one CPU** with one run queue. The engine is plain TypeScript wi
 |---|---|
 | `packages/engine` | Simulation core and its tests |
 | `packages/web` | React visualizer (static build, deployed to Vercel) |
-| `packages/bench` | Benchmark and kernel-validation scripts |
+| `packages/bench` | `bench.ts` (benchmark matrix → `results/bench/`), `validate.sh` (real-kernel experiment, run as root), `compare.ts` (simulator vs kernel → `results/validation/summary.json`), `types.ts` (result shapes the web app imports). Scripts run with `tsx`; tests keep both summaries in sync with their inputs |
 | `results/` | Committed outputs of bench and validation runs |
 
 ## Engine modules (`packages/engine/src`)
@@ -80,5 +80,7 @@ Config {workload, seed, hz, schedulers} ──expand──▶ TaskSpec[] ──r
 | `components/Detail.tsx` | Picks the view for the focused scheduler and lists the trace events at the playhead |
 | `components/Metrics.tsx` | Whole-run metrics table, share-vs-expected chart, export buttons |
 | `components/Editor.tsx`, `Controls.tsx` | Workload, seed, HZ and scheduler selection; task editor; playback |
+| `components/BenchView.tsx`, `ValidationView.tsx` | The Benchmarks and Real kernels tabs: read the committed `results/*/summary.json` (types from `@cfs-viz/bench/types`) |
+| `explain.ts`, `components/Explain.tsx` | Beginner explanations behind the ? buttons (native `popover`), checked against SCHEDULERS.md |
 
 Every scheduler in a comparison uses the same HZ, so differences come from the algorithm alone.
