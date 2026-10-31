@@ -161,4 +161,36 @@ pnpm --filter @cfs-viz/bench compare   # reads results/validation/*.csv, writes 
 
 ### 4.4 Results
 
-To be filled in from `results/validation/summary.json` after the runs.
+**Acceptance threshold: every worker within 0.5 pp of the simulator.** It was set after the first WSL runs: the worst observed error was 0.073 pp, and the simulator's own tick rounding of a 10 s window is up to 0.1 pp at HZ 100. 0.5 pp leaves room for noisier machines but would still catch a wrong weight (one nice step moves a share by several pp). The threshold is `THRESHOLD_PP` in `compare.ts`, and each configuration records pass or fail.
+
+All numbers below come from `results/validation/summary.json` (`pnpm --filter @cfs-viz/bench compare`). WSL runs: 2026-10-31, same laptop (8 vCPUs), warm-up 2 s, window 10 s, 10 repeats per configuration.
+
+| Kernel | Config | Workers (nice) | Mean |error| | Max |error| | Worker CPU-0 utilisation (mean, min) | Result |
+|---|---|---|---|---|---|---|
+| CFS 5.15.167.4, HZ 100 | pair | 0, 5 | 0.054 pp | 0.054 pp | 100.0 %, 98.6 % | pass |
+| CFS 5.15.167.4, HZ 100 | spread | −10, −5, 0, 5, 10 | 0.014 pp | 0.032 pp | 99.8 %, 98.7 % | pass |
+| CFS 5.15.167.4, HZ 100 | equal | 0, 0, 0 | 0.049 pp | 0.073 pp | 100.0 %, 98.9 % | pass |
+| EEVDF 6.6.87.2, HZ 250 | pair | 0, 5 | 0.015 pp | 0.015 pp | 99.9 %, 98.4 % | pass |
+| EEVDF 6.6.87.2, HZ 250 | spread | −10, −5, 0, 5, 10 | 0.026 pp | 0.034 pp | 99.8 %, 98.7 % | pass |
+| EEVDF 6.6.87.2, HZ 250 | equal | 0, 0, 0 | 0.019 pp | 0.029 pp | 99.8 %, 98.5 % | pass |
+
+The spread configuration in detail (CPU share; the ± is the sd over the 10 repeats):
+
+| nice | Theory (w/Σw) | CFS 5.15 simulator | CFS 5.15 kernel | EEVDF 6.6 simulator | EEVDF 6.6 kernel |
+|---|---|---|---|---|---|
+| −10 | 67.53 % | 67.50 % | 67.50 % ± 0.04 | 67.56 % | 67.53 % ± 0.01 |
+| −5 | 22.08 % | 22.10 % | 22.08 % ± 0.03 | 22.04 % | 22.07 % ± 0.01 |
+| 0 | 7.24 % | 7.20 % | 7.23 % ± 0.04 | 7.24 % | 7.24 % ± 0.02 |
+| 5 | 2.37 % | 2.40 % | 2.39 % ± 0.03 | 2.36 % | 2.39 % ± 0.01 |
+| 10 | 0.78 % | 0.80 % | 0.79 % ± 0.02 | 0.80 % | 0.77 % ± 0.01 |
+
+GitHub runner (6.17, cross-check): pending.
+
+### 4.5 What this does and does not show
+
+- It shows that, for always-runnable tasks on one CPU, both real kernels divide the CPU by the weight table to within a few hundredths of a percentage point, and so does the simulator configured with their tunables.
+- **Most of the remaining error is the simulator's tick rounding**, not kernel noise. Over a 10 s window the simulated shares move in steps of one tick: 0.1 % at HZ 100, 0.04 % at HZ 250 (e.g. 75.40 %, 7.20 %, 0.80 %). The kernel's repeat-to-repeat sd is 0.01–0.04 pp.
+- It does **not** validate latencies, slice lengths, wakeup placement or anything involving sleeping tasks: long-run shares of CPU hogs are the one quantity that can be measured cleanly from user space. Those parts of the model rest on the source citations in SCHEDULERS.md and the engine tests.
+- **Utilisation is approximate (about ±1 %).** The clock and each counter are read by separate short-lived processes (`date`, `cut`) a few ms apart, which is why a few repeats read slightly above 100 % (up to 100.8 %). Shares are not affected: each worker's counter is read in the same order at the start and the end, so every worker's window has the same length.
+- WSL is a virtual machine. Hypervisor time stealing shows up as the same slowdown for all workers on CPU 0, so it changes the absolute CPU time but hardly the shares.
+- CFS vs EEVDF on WSL also differ in HZ (100 vs 250). That doesn't affect long-run shares, but it would matter for any latency comparison.

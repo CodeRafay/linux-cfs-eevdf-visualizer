@@ -15,6 +15,19 @@ Work in progress. See `docs/`.
 - **Metrics:** CPU share vs weighted-fair expected share, Jain's index, wait, latency p95/p99, max starvation, context switches. Export as CSV or JSON.
 - **Workloads:** six presets or your own tasks (nice, arrival, CPU bursts, I/O sleeps). The whole configuration is in the URL, so a link reproduces the same run: runs are deterministic for a given seed.
 
+## Does it match real Linux?
+
+Workers with different nice values were pinned to one CPU of a real kernel, and each worker's CPU time was read from `/proc/<pid>/schedstat`. The simulator was then run with that kernel's own tunables. Same laptop (WSL2), one kernel at a time, 10 repeats of 10 s per configuration:
+
+| Kernel | Configurations | Worst worker error vs simulator |
+|---|---|---|
+| CFS, Linux 5.15 (HZ 100) | nice 0/5, nice −10…10, three × nice 0 | 0.073 percentage points |
+| EEVDF, Linux 6.6 (HZ 250) | same | 0.034 percentage points |
+
+The acceptance threshold is 0.5 percentage points per worker, and every configuration passes. Method, full tables and limitations (this checks CPU shares of always-running tasks, not latencies) are in [docs/VALIDATION.md](docs/VALIDATION.md). Re-run with `sudo bash packages/bench/validate.sh <label>` and `pnpm --filter @cfs-viz/bench compare`.
+
+The benchmark across all presets and schedulers (`pnpm --filter @cfs-viz/bench bench`) is in `results/bench/` and the app's Benchmarks tab.
+
 ## Develop
 
     pnpm install
