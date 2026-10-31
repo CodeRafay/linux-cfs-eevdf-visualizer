@@ -56,3 +56,29 @@ The trace records `run` segments, scheduling `decision`s, and `ready`/`block`/`e
 ## Adding a scheduler
 
 Implement `Scheduler` (`types.ts`) in one file under `schedulers/`, then add one line to `SCHEDULERS` in `schedulers/index.ts`. The methods mirror the kernel's `struct sched_class`: `enqueue`, `dequeue`, `pickNext`, `putPrev`, `account`, `sliceEnd`, `checkPreemptWakeup`, plus `view()` for the UI. `schedulers/rr.ts` is the smallest example.
+
+## Web app (`packages/web/src`)
+
+A static React + Vite page with no backend. It imports the engine directly (`@cfs-viz/engine`). D3 is used only for scales (`d3-scale`) and the tree layout (`d3-hierarchy`); React draws the SVG.
+
+```
+Config {workload, seed, hz, schedulers} ──expand──▶ TaskSpec[] ──record() per scheduler──▶ Run {result, metrics, steps[]}
+      ▲                                                                                    steps[i] = view() after event i
+      └── URL hash #s=<base64url JSON>                     playhead t ──binary search──▶ step shown in every view
+```
+
+| Module | What it does |
+|---|---|
+| `record.ts` | Runs a `Simulation` once and stores `scheduler.view()` after every event, so scrubbing backwards is a lookup, not a re-run. Snapshots stop at 300 000 steps (the run is flagged); the trace and metrics always cover the whole run |
+| `config.ts` | The run configuration, defaults, task colours |
+| `share.ts` | URL encoding and `validate()`: the hash is untrusted, so the config is rebuilt field by field with limits (32 tasks, 10 s, 10 000 cycles, times ≤ 60 s) |
+| `exportData.ts` | Metrics as CSV (times in integer ns) and JSON (with the config) |
+| `components/Timeline.tsx` | Gantt chart per scheduler on a shared time axis, drawn up to the playhead |
+| `components/TreeView.tsx` | The run-queue red-black tree (CFS and EEVDF) with NIL leaves |
+| `components/LagView.tsx` | EEVDF on a virtual-time axis: V, eligibility, requests, deadlines, lag |
+| `components/QueueView.tsx` | RR queue and MLFQ levels |
+| `components/Detail.tsx` | Picks the view for the focused scheduler and lists the trace events at the playhead |
+| `components/Metrics.tsx` | Whole-run metrics table, share-vs-expected chart, export buttons |
+| `components/Editor.tsx`, `Controls.tsx` | Workload, seed, HZ and scheduler selection; task editor; playback |
+
+Every scheduler in a comparison uses the same HZ, so differences come from the algorithm alone.
