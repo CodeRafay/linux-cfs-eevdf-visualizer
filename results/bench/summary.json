@@ -1,0 +1,1007 @@
+{
+  "command": "pnpm --filter @cfs-viz/bench bench",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "hz": 250,
+  "presets": [
+    {
+      "name": "cpu-bound",
+      "description": "Three always-runnable nice-0 tasks: shares should be equal.",
+      "durationNs": 3000000000,
+      "schedulers": [
+        {
+          "key": "rr",
+          "name": "RR",
+          "jain": {
+            "mean": 1,
+            "sd": 0
+          },
+          "contextSwitches": {
+            "mean": 29,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "cpu",
+              "tasks": 3,
+              "share": 0.333333,
+              "expectedShare": 0.333333,
+              "waitNs": 2000000000,
+              "latencyP95Ns": 100000000,
+              "latencyP99Ns": 100000000,
+              "maxStarvationNs": 200000000
+            }
+          ]
+        },
+        {
+          "key": "cfs",
+          "name": "CFS",
+          "jain": {
+            "mean": 0.999957,
+            "sd": 0
+          },
+          "contextSwitches": {
+            "mean": 373,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "cpu",
+              "tasks": 3,
+              "share": 0.333333,
+              "expectedShare": 0.333333,
+              "waitNs": 2000000000,
+              "latencyP95Ns": 13333333,
+              "latencyP99Ns": 13333333,
+              "maxStarvationNs": 21333333
+            }
+          ]
+        },
+        {
+          "key": "eevdf",
+          "name": "EEVDF",
+          "jain": {
+            "mean": 1,
+            "sd": 0
+          },
+          "contextSwitches": {
+            "mean": 749,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "cpu",
+              "tasks": 3,
+              "share": 0.333333,
+              "expectedShare": 0.333333,
+              "waitNs": 2000000000,
+              "latencyP95Ns": 4000000,
+              "latencyP99Ns": 4000000,
+              "maxStarvationNs": 8000000
+            }
+          ]
+        },
+        {
+          "key": "mlfq",
+          "name": "MLFQ",
+          "jain": {
+            "mean": 1,
+            "sd": 0
+          },
+          "contextSwitches": {
+            "mean": 84,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "cpu",
+              "tasks": 3,
+              "share": 0.333333,
+              "expectedShare": 0.333333,
+              "waitNs": 2000000000,
+              "latencyP95Ns": 12000000,
+              "latencyP99Ns": 12000000,
+              "maxStarvationNs": 80000000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "io-bound",
+      "description": "Four tasks with short CPU bursts (mean 1 ms) and long sleeps (mean 10 ms).",
+      "durationNs": 3000000000,
+      "schedulers": [
+        {
+          "key": "rr",
+          "name": "RR",
+          "jain": {
+            "mean": 0.999114,
+            "sd": 0.00083
+          },
+          "contextSwitches": {
+            "mean": 1833.2,
+            "sd": 62.197749
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "io",
+              "tasks": 4,
+              "share": 0.25,
+              "expectedShare": 0.25,
+              "waitNs": 84827783,
+              "latencyP95Ns": 2010130,
+              "latencyP99Ns": 3923304,
+              "maxStarvationNs": 6283216
+            }
+          ]
+        },
+        {
+          "key": "cfs",
+          "name": "CFS",
+          "jain": {
+            "mean": 0.993338,
+            "sd": 0.002199
+          },
+          "contextSwitches": {
+            "mean": 1920.2,
+            "sd": 75.388063
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "io",
+              "tasks": 4,
+              "share": 0.25,
+              "expectedShare": 0.25,
+              "waitNs": 87658090,
+              "latencyP95Ns": 1474297,
+              "latencyP99Ns": 3655556,
+              "maxStarvationNs": 6582285
+            }
+          ]
+        },
+        {
+          "key": "eevdf",
+          "name": "EEVDF",
+          "jain": {
+            "mean": 0.999456,
+            "sd": 0.000414
+          },
+          "contextSwitches": {
+            "mean": 1841.6,
+            "sd": 70.525456
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "io",
+              "tasks": 4,
+              "share": 0.25,
+              "expectedShare": 0.25,
+              "waitNs": 91872528,
+              "latencyP95Ns": 1896499,
+              "latencyP99Ns": 3707808,
+              "maxStarvationNs": 5483044
+            }
+          ]
+        },
+        {
+          "key": "mlfq",
+          "name": "MLFQ",
+          "jain": {
+            "mean": 0.999271,
+            "sd": 0.000395
+          },
+          "contextSwitches": {
+            "mean": 1841.8,
+            "sd": 64.694358
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "io",
+              "tasks": 4,
+              "share": 0.25,
+              "expectedShare": 0.25,
+              "waitNs": 91150847,
+              "latencyP95Ns": 1966558,
+              "latencyP99Ns": 3794821,
+              "maxStarvationNs": 5598956
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mixed",
+      "description": "Two CPU hogs and two I/O-bound tasks.",
+      "durationNs": 3000000000,
+      "schedulers": [
+        {
+          "key": "rr",
+          "name": "RR",
+          "jain": {
+            "mean": 0.510254,
+            "sd": 0.000879
+          },
+          "contextSwitches": {
+            "mean": 57,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "cpu",
+              "tasks": 2,
+              "share": 0.495044,
+              "expectedShare": 0.258968,
+              "waitNs": 1514866587,
+              "latencyP95Ns": 50000000,
+              "latencyP99Ns": 50000000,
+              "maxStarvationNs": 105952322
+            },
+            {
+              "name": "io",
+              "tasks": 2,
+              "share": 0.004956,
+              "expectedShare": 0.241032,
+              "waitNs": 2852575391,
+              "latencyP95Ns": 202849303,
+              "latencyP99Ns": 202849303,
+              "maxStarvationNs": 202849303
+            }
+          ]
+        },
+        {
+          "key": "cfs",
+          "name": "CFS",
+          "jain": {
+            "mean": 0.778302,
+            "sd": 0.001973
+          },
+          "contextSwitches": {
+            "mean": 1081.8,
+            "sd": 36.929121
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "cpu",
+              "tasks": 2,
+              "share": 0.408813,
+              "expectedShare": 0.468225,
+              "waitNs": 1773560448,
+              "latencyP95Ns": 12341599,
+              "latencyP99Ns": 12341599,
+              "maxStarvationNs": 28445941
+            },
+            {
+              "name": "io",
+              "tasks": 2,
+              "share": 0.091187,
+              "expectedShare": 0.031775,
+              "waitNs": 23813730,
+              "latencyP95Ns": 605346,
+              "latencyP99Ns": 1992796,
+              "maxStarvationNs": 3508339
+            }
+          ]
+        },
+        {
+          "key": "eevdf",
+          "name": "EEVDF",
+          "jain": {
+            "mean": 0.999946,
+            "sd": 0.000028
+          },
+          "contextSwitches": {
+            "mean": 1184.4,
+            "sd": 22.222511
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "cpu",
+              "tasks": 2,
+              "share": 0.423972,
+              "expectedShare": 0.423193,
+              "waitNs": 1728085453,
+              "latencyP95Ns": 2000000,
+              "latencyP99Ns": 2000000,
+              "maxStarvationNs": 14621091
+            },
+            {
+              "name": "io",
+              "tasks": 2,
+              "share": 0.076028,
+              "expectedShare": 0.076807,
+              "waitNs": 518510966,
+              "latencyP95Ns": 8296759,
+              "latencyP99Ns": 11639991,
+              "maxStarvationNs": 14717745
+            }
+          ]
+        },
+        {
+          "key": "mlfq",
+          "name": "MLFQ",
+          "jain": {
+            "mean": 0.679679,
+            "sd": 0.013698
+          },
+          "contextSwitches": {
+            "mean": 472.4,
+            "sd": 23.070327
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "cpu",
+              "tasks": 2,
+              "share": 0.460146,
+              "expectedShare": 0.340803,
+              "waitNs": 1619563454,
+              "latencyP95Ns": 6000000,
+              "latencyP99Ns": 6000000,
+              "maxStarvationNs": 47575290
+            },
+            {
+              "name": "io",
+              "tasks": 2,
+              "share": 0.039854,
+              "expectedShare": 0.159197,
+              "waitNs": 1680208499,
+              "latencyP95Ns": 80058074,
+              "latencyP99Ns": 84626176,
+              "maxStarvationNs": 86334130
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "interactive-vs-batch",
+      "description": "One interactive task (0.5 ms bursts, 20 ms think time) against three CPU hogs: watch its latency.",
+      "durationNs": 3000000000,
+      "schedulers": [
+        {
+          "key": "rr",
+          "name": "RR",
+          "jain": {
+            "mean": 0.752159,
+            "sd": 0.000507
+          },
+          "contextSwitches": {
+            "mean": 39,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "interactive",
+              "tasks": 1,
+              "share": 0.001739,
+              "expectedShare": 0.23438,
+              "waitNs": 2807340028,
+              "latencyP95Ns": 302438559,
+              "latencyP99Ns": 302438559,
+              "maxStarvationNs": 302438559
+            },
+            {
+              "name": "batch",
+              "tasks": 3,
+              "share": 0.332754,
+              "expectedShare": 0.255207,
+              "waitNs": 2001738956,
+              "latencyP95Ns": 102910935,
+              "latencyP99Ns": 102910935,
+              "maxStarvationNs": 203232084
+            }
+          ]
+        },
+        {
+          "key": "cfs",
+          "name": "CFS",
+          "jain": {
+            "mean": 0.864463,
+            "sd": 0.02311
+          },
+          "contextSwitches": {
+            "mean": 554.4,
+            "sd": 21.067511
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "interactive",
+              "tasks": 1,
+              "share": 0.023164,
+              "expectedShare": 0.010692,
+              "waitNs": 58805309,
+              "latencyP95Ns": 0,
+              "latencyP99Ns": 2805309,
+              "maxStarvationNs": 56000000
+            },
+            {
+              "name": "batch",
+              "tasks": 3,
+              "share": 0.325612,
+              "expectedShare": 0.329769,
+              "waitNs": 2023164262,
+              "latencyP95Ns": 8000000,
+              "latencyP99Ns": 8000000,
+              "maxStarvationNs": 32351286
+            }
+          ]
+        },
+        {
+          "key": "eevdf",
+          "name": "EEVDF",
+          "jain": {
+            "mean": 0.999843,
+            "sd": 0.000147
+          },
+          "contextSwitches": {
+            "mean": 889.8,
+            "sd": 10.796296
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "interactive",
+              "tasks": 1,
+              "share": 0.022001,
+              "expectedShare": 0.02247,
+              "waitNs": 203638118,
+              "latencyP95Ns": 6161553,
+              "latencyP99Ns": 9882636,
+              "maxStarvationNs": 11286510
+            },
+            {
+              "name": "batch",
+              "tasks": 3,
+              "share": 0.326,
+              "expectedShare": 0.325843,
+              "waitNs": 2022000849,
+              "latencyP95Ns": 4777602,
+              "latencyP99Ns": 4777602,
+              "maxStarvationNs": 17115200
+            }
+          ]
+        },
+        {
+          "key": "mlfq",
+          "name": "MLFQ",
+          "jain": {
+            "mean": 0.912103,
+            "sd": 0.037231
+          },
+          "contextSwitches": {
+            "mean": 344.8,
+            "sd": 27.744549
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "interactive",
+              "tasks": 1,
+              "share": 0.023036,
+              "expectedShare": 0.012753,
+              "waitNs": 83924848,
+              "latencyP95Ns": 0,
+              "latencyP99Ns": 27837026,
+              "maxStarvationNs": 42801791
+            },
+            {
+              "name": "batch",
+              "tasks": 3,
+              "share": 0.325655,
+              "expectedShare": 0.329082,
+              "waitNs": 2023035804,
+              "latencyP95Ns": 12244269,
+              "latencyP99Ns": 12244269,
+              "maxStarvationNs": 75405998
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "many-short-vs-few-long",
+      "description": "Twenty short jobs (1-5 ms) arriving over the first second, plus two long 2 s jobs.",
+      "durationNs": 5000000000,
+      "schedulers": [
+        {
+          "key": "rr",
+          "name": "RR",
+          "jain": {
+            "mean": 0.298624,
+            "sd": 0.015278
+          },
+          "contextSwitches": {
+            "mean": 60,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 5.414453,
+            "sd": 0.002133
+          },
+          "templates": [
+            {
+              "name": "short",
+              "tasks": 20,
+              "share": 0.000756,
+              "expectedShare": 0.007743,
+              "waitNs": 164324975,
+              "latencyP95Ns": 164324975,
+              "latencyP99Ns": 164324975,
+              "maxStarvationNs": 164324975
+            },
+            {
+              "name": "long",
+              "tasks": 2,
+              "share": 0.492437,
+              "expectedShare": 0.422567,
+              "waitNs": 2015699138,
+              "latencyP95Ns": 50000000,
+              "latencyP99Ns": 50000000,
+              "maxStarvationNs": 121233892
+            }
+          ]
+        },
+        {
+          "key": "cfs",
+          "name": "CFS",
+          "jain": {
+            "mean": 0.818986,
+            "sd": 0.028308
+          },
+          "contextSwitches": {
+            "mean": 358.8,
+            "sd": 1.939072
+          },
+          "throughput": {
+            "mean": 5.414453,
+            "sd": 0.002133
+          },
+          "templates": [
+            {
+              "name": "short",
+              "tasks": 20,
+              "share": 0.000756,
+              "expectedShare": 0.001592,
+              "waitNs": 17931819,
+              "latencyP95Ns": 17931819,
+              "latencyP99Ns": 17931819,
+              "maxStarvationNs": 17931819
+            },
+            {
+              "name": "long",
+              "tasks": 2,
+              "share": 0.492437,
+              "expectedShare": 0.484078,
+              "waitNs": 2056345601,
+              "latencyP95Ns": 7539909,
+              "latencyP99Ns": 7539909,
+              "maxStarvationNs": 23781694
+            }
+          ]
+        },
+        {
+          "key": "eevdf",
+          "name": "EEVDF",
+          "jain": {
+            "mean": 0.874342,
+            "sd": 0.038593
+          },
+          "contextSwitches": {
+            "mean": 1016.8,
+            "sd": 2.315167
+          },
+          "throughput": {
+            "mean": 5.414453,
+            "sd": 0.002133
+          },
+          "templates": [
+            {
+              "name": "short",
+              "tasks": 20,
+              "share": 0.000756,
+              "expectedShare": 0.000772,
+              "waitNs": 6715204,
+              "latencyP95Ns": 4449706,
+              "latencyP99Ns": 4449706,
+              "maxStarvationNs": 5510969
+            },
+            {
+              "name": "long",
+              "tasks": 2,
+              "share": 0.492437,
+              "expectedShare": 0.49228,
+              "waitNs": 2061112134,
+              "latencyP95Ns": 2000000,
+              "latencyP99Ns": 2000000,
+              "maxStarvationNs": 11329445
+            }
+          ]
+        },
+        {
+          "key": "mlfq",
+          "name": "MLFQ",
+          "jain": {
+            "mean": 0.918848,
+            "sd": 0.024831
+          },
+          "contextSwitches": {
+            "mean": 143.4,
+            "sd": 2.059126
+          },
+          "throughput": {
+            "mean": 5.414453,
+            "sd": 0.002133
+          },
+          "templates": [
+            {
+              "name": "short",
+              "tasks": 20,
+              "share": 0.000756,
+              "expectedShare": 0.00032,
+              "waitNs": 994266,
+              "latencyP95Ns": 994266,
+              "latencyP99Ns": 994266,
+              "maxStarvationNs": 994266
+            },
+            {
+              "name": "long",
+              "tasks": 2,
+              "share": 0.492437,
+              "expectedShare": 0.496796,
+              "waitNs": 2005634299,
+              "latencyP95Ns": 5847852,
+              "latencyP99Ns": 5847852,
+              "maxStarvationNs": 45877557
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nice-spread",
+      "description": "Five CPU hogs at nice -10, -5, 0, 5, 10: shares should follow the weight table.",
+      "durationNs": 5000000000,
+      "schedulers": [
+        {
+          "key": "rr",
+          "name": "RR",
+          "jain": {
+            "mean": 0.392233,
+            "sd": 0
+          },
+          "contextSwitches": {
+            "mean": 49,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "nice-10",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.675343,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 0,
+              "latencyP99Ns": 0,
+              "maxStarvationNs": 400000000
+            },
+            {
+              "name": "nice-5",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.220753,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 100000000,
+              "latencyP99Ns": 100000000,
+              "maxStarvationNs": 400000000
+            },
+            {
+              "name": "nice0",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.072429,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 200000000,
+              "latencyP99Ns": 200000000,
+              "maxStarvationNs": 400000000
+            },
+            {
+              "name": "nice5",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.023695,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 300000000,
+              "latencyP99Ns": 300000000,
+              "maxStarvationNs": 400000000
+            },
+            {
+              "name": "nice10",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.00778,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 400000000,
+              "latencyP99Ns": 400000000,
+              "maxStarvationNs": 400000000
+            }
+          ]
+        },
+        {
+          "key": "cfs",
+          "name": "CFS",
+          "jain": {
+            "mean": 0.999081,
+            "sd": 0
+          },
+          "contextSwitches": {
+            "mean": 423,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "nice-10",
+              "tasks": 1,
+              "share": 0.676,
+              "expectedShare": 0.675343,
+              "waitNs": 1620000000,
+              "latencyP95Ns": 0,
+              "latencyP99Ns": 0,
+              "maxStarvationNs": 20000000
+            },
+            {
+              "name": "nice-5",
+              "tasks": 1,
+              "share": 0.2208,
+              "expectedShare": 0.220753,
+              "waitNs": 3896000000,
+              "latencyP95Ns": 20000000,
+              "latencyP99Ns": 20000000,
+              "maxStarvationNs": 48000000
+            },
+            {
+              "name": "nice0",
+              "tasks": 1,
+              "share": 0.0728,
+              "expectedShare": 0.072429,
+              "waitNs": 4636000000,
+              "latencyP95Ns": 28000000,
+              "latencyP99Ns": 28000000,
+              "maxStarvationNs": 64000000
+            },
+            {
+              "name": "nice5",
+              "tasks": 1,
+              "share": 0.0232,
+              "expectedShare": 0.023695,
+              "waitNs": 4884000000,
+              "latencyP95Ns": 112000000,
+              "latencyP99Ns": 112000000,
+              "maxStarvationNs": 176000000
+            },
+            {
+              "name": "nice10",
+              "tasks": 1,
+              "share": 0.0072,
+              "expectedShare": 0.00778,
+              "waitNs": 4964000000,
+              "latencyP95Ns": 356000000,
+              "latencyP99Ns": 356000000,
+              "maxStarvationNs": 528000000
+            }
+          ]
+        },
+        {
+          "key": "eevdf",
+          "name": "EEVDF",
+          "jain": {
+            "mean": 0.999756,
+            "sd": 0
+          },
+          "contextSwitches": {
+            "mean": 812,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "nice-10",
+              "tasks": 1,
+              "share": 0.6752,
+              "expectedShare": 0.675343,
+              "waitNs": 1624000000,
+              "latencyP95Ns": 0,
+              "latencyP99Ns": 0,
+              "maxStarvationNs": 4000000
+            },
+            {
+              "name": "nice-5",
+              "tasks": 1,
+              "share": 0.2208,
+              "expectedShare": 0.220753,
+              "waitNs": 3896000000,
+              "latencyP95Ns": 4000000,
+              "latencyP99Ns": 4000000,
+              "maxStarvationNs": 24000000
+            },
+            {
+              "name": "nice0",
+              "tasks": 1,
+              "share": 0.0728,
+              "expectedShare": 0.072429,
+              "waitNs": 4636000000,
+              "latencyP95Ns": 16000000,
+              "latencyP99Ns": 16000000,
+              "maxStarvationNs": 84000000
+            },
+            {
+              "name": "nice5",
+              "tasks": 1,
+              "share": 0.0232,
+              "expectedShare": 0.023695,
+              "waitNs": 4884000000,
+              "latencyP95Ns": 52000000,
+              "latencyP99Ns": 52000000,
+              "maxStarvationNs": 268000000
+            },
+            {
+              "name": "nice10",
+              "tasks": 1,
+              "share": 0.008,
+              "expectedShare": 0.00778,
+              "waitNs": 4960000000,
+              "latencyP95Ns": 324000000,
+              "latencyP99Ns": 324000000,
+              "maxStarvationNs": 552000000
+            }
+          ]
+        },
+        {
+          "key": "mlfq",
+          "name": "MLFQ",
+          "jain": {
+            "mean": 0.392233,
+            "sd": 0
+          },
+          "contextSwitches": {
+            "mean": 154,
+            "sd": 0
+          },
+          "throughput": {
+            "mean": 0,
+            "sd": 0
+          },
+          "templates": [
+            {
+              "name": "nice-10",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.675343,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 0,
+              "latencyP99Ns": 0,
+              "maxStarvationNs": 160000000
+            },
+            {
+              "name": "nice-5",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.220753,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 12000000,
+              "latencyP99Ns": 12000000,
+              "maxStarvationNs": 160000000
+            },
+            {
+              "name": "nice0",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.072429,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 24000000,
+              "latencyP99Ns": 24000000,
+              "maxStarvationNs": 160000000
+            },
+            {
+              "name": "nice5",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.023695,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 36000000,
+              "latencyP99Ns": 36000000,
+              "maxStarvationNs": 160000000
+            },
+            {
+              "name": "nice10",
+              "tasks": 1,
+              "share": 0.2,
+              "expectedShare": 0.00778,
+              "waitNs": 4000000000,
+              "latencyP95Ns": 48000000,
+              "latencyP99Ns": 48000000,
+              "maxStarvationNs": 160000000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

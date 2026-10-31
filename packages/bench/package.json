@@ -1,0 +1,19 @@
+{
+  "name": "@cfs-viz/bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "tsx src/bench.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cfs-viz/engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
+  }
+}

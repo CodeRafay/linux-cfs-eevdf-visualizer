@@ -8,3 +8,4 @@ export * from './workload';
 export * from './sim';
 export * from './schedulers';
 export * from './metrics';
+export * from './csv';
