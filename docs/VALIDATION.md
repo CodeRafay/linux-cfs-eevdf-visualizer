@@ -128,7 +128,7 @@ The claim checked: with CPU-bound tasks pinned to one CPU, the simulator predict
 
 ### 4.1 Running it
 
-From the repo root inside the environment (WSL: `cd /mnt/c/.../cfs-viz`):
+From the repo root inside the environment (WSL: `cd /mnt/c/<path to your clone>`):
 
 ```bash
 sudo bash packages/bench/validate.sh <env-label> [warmup_s=2] [window_s=10] [repeats=10]
@@ -137,7 +137,7 @@ sudo bash packages/bench/validate.sh <env-label> [warmup_s=2] [window_s=10] [rep
 The GitHub runner does the same in the `validate` job of the Validate workflow (manual trigger); its CSV is uploaded as the `validation` artifact. Then, on the development machine:
 
 ```bash
-pnpm --filter @cfs-viz/bench compare   # reads results/validation/*.csv, writes summary.json
+pnpm --filter @linux-cfs-eevdf-visualizer/bench compare   # reads results/validation/*.csv, writes summary.json
 ```
 
 ### 4.2 What the script does
@@ -163,7 +163,7 @@ pnpm --filter @cfs-viz/bench compare   # reads results/validation/*.csv, writes 
 
 **Acceptance threshold: every worker within 0.5 pp of the simulator.** It was set after the first WSL runs: the worst observed error was 0.073 pp, and the simulator's own tick rounding of a 10 s window is up to 0.1 pp at HZ 100. 0.5 pp leaves room for noisier machines but would still catch a wrong weight (one nice step moves a share by several pp). The threshold is `THRESHOLD_PP` in `compare.ts`, and each configuration records pass or fail.
 
-All numbers below come from `results/validation/summary.json` (`pnpm --filter @cfs-viz/bench compare`). All runs: 2026-10-31, warm-up 2 s, window 10 s, 10 repeats per configuration. The WSL runs are on the same laptop (8 vCPUs); the runner is a 2-vCPU GitHub `ubuntu-24.04` VM.
+All numbers below come from `results/validation/summary.json` (`pnpm --filter @linux-cfs-eevdf-visualizer/bench compare`). All runs: 2026-10-31, warm-up 2 s, window 10 s, 10 repeats per configuration. The WSL runs are on the same laptop (8 vCPUs); the runner is a 2-vCPU GitHub `ubuntu-24.04` VM.
 
 | Kernel | Config | Workers (nice) | Mean |error| | Max |error| | Worker CPU-0 utilisation (mean, min) | Result |
 |---|---|---|---|---|---|---|

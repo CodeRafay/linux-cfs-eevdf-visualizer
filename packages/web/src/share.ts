@@ -1,7 +1,7 @@
 // A run configuration as a URL hash (#s=<base64url JSON>), so a link reproduces the same runs
 // with no server. The hash is untrusted input: validate() rebuilds the config field by field
 // and enforces limits that keep a crafted link from hanging the tab.
-import { SCHEDULERS, type DistSpec, type Ns, type TaskTemplate, type WorkloadSpec } from '@cfs-viz/engine';
+import { SCHEDULERS, type DistSpec, type Ns, type TaskTemplate, type WorkloadSpec } from '@linux-cfs-eevdf-visualizer/engine';
 import { HZ_OPTIONS, MAX_SCHEDULERS, type Config } from './config';
 
 export const LIMITS = {

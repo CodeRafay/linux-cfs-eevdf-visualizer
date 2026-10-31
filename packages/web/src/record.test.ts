@@ -1,4 +1,4 @@
-import { MS, PRESETS, SCHEDULERS, expand, simulate } from '@cfs-viz/engine';
+import { MS, PRESETS, SCHEDULERS, expand, simulate } from '@linux-cfs-eevdf-visualizer/engine';
 import { describe, expect, it } from 'vitest';
 import { nextStepTime, prevStepTime, record, snapshotAt, stepIndexAt } from './record';
 

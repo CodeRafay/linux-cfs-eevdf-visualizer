@@ -1,4 +1,4 @@
-import { MLFQ_DEFAULTS, RR_TIMESLICE, type CfsView, type EevdfView, type MlfqView, type Ns, type TraceEntry } from '@cfs-viz/engine';
+import { MLFQ_DEFAULTS, RR_TIMESLICE, type CfsView, type EevdfView, type MlfqView, type Ns, type TraceEntry } from '@linux-cfs-eevdf-visualizer/engine';
 import { fmtMs } from '../config';
 import { stepIndexAt, type Run } from '../record';
 import { LagView } from './LagView';

@@ -17,7 +17,7 @@ jobs:
           path: kernel-check.txt
 
   # The CPU-share experiment (docs/VALIDATION.md §4), about 6 minutes. Download the CSV
-  # artifact into results/validation/ and run `pnpm --filter @cfs-viz/bench compare`.
+  # artifact into results/validation/ and run `pnpm --filter @linux-cfs-eevdf-visualizer/bench compare`.
   validate:
     runs-on: ubuntu-24.04
     steps:

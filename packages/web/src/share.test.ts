@@ -1,4 +1,4 @@
-import { MS, PRESETS } from '@cfs-viz/engine';
+import { MS, PRESETS } from '@linux-cfs-eevdf-visualizer/engine';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, type Config } from './config';
 import { LIMITS, decodeState, encodeState, validate } from './share';

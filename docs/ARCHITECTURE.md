@@ -1,6 +1,6 @@
 # Architecture
 
-CFS-Viz models **one CPU** with one run queue. The engine is plain TypeScript with no dependencies, so the same code runs in the browser (`packages/web`) and in Node (`packages/bench`).
+The Linux CFS & EEVDF Visualizer models **one CPU** with one run queue. The engine is plain TypeScript with no dependencies, so the same code runs in the browser (`packages/web`) and in Node (`packages/bench`).
 
 ## Packages
 
@@ -59,7 +59,7 @@ Implement `Scheduler` (`types.ts`) in one file under `schedulers/`, then add one
 
 ## Web app (`packages/web/src`)
 
-A static React + Vite page with no backend. It imports the engine directly (`@cfs-viz/engine`). D3 is used only for scales (`d3-scale`) and the tree layout (`d3-hierarchy`); React draws the SVG.
+A static React + Vite page with no backend. It imports the engine directly (`@linux-cfs-eevdf-visualizer/engine`). D3 is used only for scales (`d3-scale`) and the tree layout (`d3-hierarchy`); React draws the SVG.
 
 ```
 Config {workload, seed, hz, schedulers} ──expand──▶ TaskSpec[] ──record() per scheduler──▶ Run {result, metrics, steps[]}
@@ -80,7 +80,7 @@ Config {workload, seed, hz, schedulers} ──expand──▶ TaskSpec[] ──r
 | `components/Detail.tsx` | Picks the view for the focused scheduler and lists the trace events at the playhead |
 | `components/Metrics.tsx` | Whole-run metrics table, share-vs-expected chart, export buttons |
 | `components/Editor.tsx`, `Controls.tsx` | Workload, seed, HZ and scheduler selection; task editor; playback |
-| `components/BenchView.tsx`, `ValidationView.tsx` | The Benchmarks and Real kernels tabs: read the committed `results/*/summary.json` (types from `@cfs-viz/bench/types`) |
+| `components/BenchView.tsx`, `ValidationView.tsx` | The Benchmarks and Real kernels tabs: read the committed `results/*/summary.json` (types from `@linux-cfs-eevdf-visualizer/bench/types`) |
 | `explain.ts`, `components/Explain.tsx` | Beginner explanations behind the ? buttons (native `popover`), checked against SCHEDULERS.md |
 
 Every scheduler in a comparison uses the same HZ, so differences come from the algorithm alone.

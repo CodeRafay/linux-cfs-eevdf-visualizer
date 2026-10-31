@@ -1,5 +1,5 @@
 {
-  "name": "@cfs-viz/engine",
+  "name": "@linux-cfs-eevdf-visualizer/engine",
   "private": true,
   "type": "module",
   "main": "src/index.ts",

@@ -5,7 +5,7 @@ import { OUT_DIR, runBench, summaryJson } from './bench';
 describe('bench', () => {
   const { csv, summary } = runBench();
 
-  it('committed results/bench files match a fresh run (regenerate with `pnpm --filter @cfs-viz/bench bench`)', () => {
+  it('committed results/bench files match a fresh run (regenerate with `pnpm --filter @linux-cfs-eevdf-visualizer/bench bench`)', () => {
     expect(readFileSync(new URL('tasks.csv', OUT_DIR), 'utf8')).toBe(csv);
     expect(readFileSync(new URL('summary.json', OUT_DIR), 'utf8')).toBe(summaryJson(summary));
   });

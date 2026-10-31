@@ -1,4 +1,4 @@
-import type { BenchSummary } from '@cfs-viz/bench/types';
+import type { BenchSummary } from '@linux-cfs-eevdf-visualizer/bench/types';
 import { scaleLinear } from 'd3-scale';
 import { useState } from 'react';
 import benchData from '../../../../results/bench/summary.json';

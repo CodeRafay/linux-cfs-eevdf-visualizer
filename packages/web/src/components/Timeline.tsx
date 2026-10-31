@@ -1,4 +1,4 @@
-import type { Ns } from '@cfs-viz/engine';
+import type { Ns } from '@linux-cfs-eevdf-visualizer/engine';
 import { scaleLinear } from 'd3-scale';
 import { useMemo } from 'react';
 import { taskColor } from '../config';

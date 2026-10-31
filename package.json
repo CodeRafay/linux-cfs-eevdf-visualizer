@@ -1,5 +1,5 @@
 {
-  "name": "cfs-viz",
+  "name": "linux-cfs-eevdf-visualizer",
   "private": true,
   "type": "module",
   "license": "MIT",

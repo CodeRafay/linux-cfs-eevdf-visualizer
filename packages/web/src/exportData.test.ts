@@ -1,4 +1,4 @@
-import { PRESETS, expand } from '@cfs-viz/engine';
+import { PRESETS, expand } from '@linux-cfs-eevdf-visualizer/engine';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from './config';
 import { metricsCsv, runsJson } from './exportData';

@@ -1,10 +1,10 @@
 // Benchmark: every preset x every scheduler x fixed seeds, at one HZ.
-// `pnpm --filter @cfs-viz/bench bench` writes results/bench/{tasks.csv,summary.json};
+// `pnpm --filter @linux-cfs-eevdf-visualizer/bench bench` writes results/bench/{tasks.csv,summary.json};
 // bench.test.ts fails if the committed files no longer match what this produces.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import type { Agg, BenchSummary } from './types';
-import { METRIC_COLUMNS, PRESETS, SCHEDULERS, computeMetrics, expand, metricRows, simulate, toCsv, type Cell, type TaskMetrics } from '@cfs-viz/engine';
+import { METRIC_COLUMNS, PRESETS, SCHEDULERS, computeMetrics, expand, metricRows, simulate, toCsv, type Cell, type TaskMetrics } from '@linux-cfs-eevdf-visualizer/engine';
 
 export const SEEDS = [1, 2, 3, 4, 5];
 export const HZ = 250; // the UI's shared default
@@ -58,7 +58,7 @@ export function runBench(): { csv: string; summary: BenchSummary } {
   });
   return {
     csv: toCsv(['preset', 'hz', 'seed', 'scheduler', ...METRIC_COLUMNS], rows),
-    summary: { command: 'pnpm --filter @cfs-viz/bench bench', seeds: SEEDS, hz: HZ, presets },
+    summary: { command: 'pnpm --filter @linux-cfs-eevdf-visualizer/bench bench', seeds: SEEDS, hz: HZ, presets },
   };
 }
 

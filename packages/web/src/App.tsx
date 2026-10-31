@@ -1,4 +1,4 @@
-import { expand, type Ns } from '@cfs-viz/engine';
+import { expand, type Ns } from '@linux-cfs-eevdf-visualizer/engine';
 import { useEffect, useMemo, useState } from 'react';
 import { Controls } from './components/Controls';
 import { Detail } from './components/Detail';
@@ -99,7 +99,7 @@ export function App() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-3 p-4">
       <header className="flex flex-wrap items-baseline gap-x-3">
-        <h1 className="text-xl font-bold">CFS-Viz</h1>
+        <h1 className="text-xl font-bold">Linux CFS &amp; EEVDF Visualizer</h1>
         <p className="text-slate-600 dark:text-slate-400">Linux CFS (v6.5) and EEVDF (v6.6) simulator</p>
         <span className="rounded bg-amber-100 px-2 text-sm text-amber-900">Single CPU model</span>
         <button className="ml-auto rounded border border-slate-300 px-2 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800" onClick={copyLink}>

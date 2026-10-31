@@ -64,7 +64,7 @@ describe('compare', () => {
     expect([half('6.6.87'), half('6.11.0'), half('6.12.0'), half('6.17.0-1022-azure')]).toEqual([false, false, true, true]);
   });
 
-  it('committed results/validation/summary.json matches the committed CSVs (regenerate with `pnpm --filter @cfs-viz/bench compare`)', () => {
+  it('committed results/validation/summary.json matches the committed CSVs (regenerate with `pnpm --filter @linux-cfs-eevdf-visualizer/bench compare`)', () => {
     expect(readFileSync(new URL('summary.json', VALIDATION_DIR), 'utf8')).toBe(compareJson(runCompare()));
   });
 });

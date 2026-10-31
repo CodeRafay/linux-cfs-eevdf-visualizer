@@ -14,7 +14,7 @@ const btn = 'rounded border border-slate-300 px-2 py-1 text-sm hover:bg-slate-10
 // Whole-run metrics (docs/SCHEDULERS.md §5), side by side for every scheduler.
 export function Metrics({ runs, config }: { runs: Run[]; config: Config }) {
   const tasks = runs[0]!.result.tasks;
-  const file = `cfs-viz-${config.workload.name}-seed${config.seed}-hz${config.hz}`;
+  const file = `linux-cfs-eevdf-visualizer-${config.workload.name}-seed${config.seed}-hz${config.hz}`;
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded border border-slate-300 p-3 dark:border-slate-700">
       <div className="flex flex-wrap items-center gap-2">

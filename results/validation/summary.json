@@ -1,5 +1,5 @@
 {
-  "command": "pnpm --filter @cfs-viz/bench compare",
+  "command": "pnpm --filter @linux-cfs-eevdf-visualizer/bench compare",
   "thresholdPp": 0.5,
   "files": [
     {

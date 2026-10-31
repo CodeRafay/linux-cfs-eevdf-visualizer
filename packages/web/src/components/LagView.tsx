@@ -1,4 +1,4 @@
-import type { EevdfView } from '@cfs-viz/engine';
+import type { EevdfView } from '@linux-cfs-eevdf-visualizer/engine';
 import { scaleLinear } from 'd3-scale';
 import { fmtMs, taskColor } from '../config';
 import { useWidth } from '../useWidth';

@@ -1,4 +1,4 @@
-import { PRESETS, SCHEDULERS, type DistSpec, type TaskTemplate } from '@cfs-viz/engine';
+import { PRESETS, SCHEDULERS, type DistSpec, type TaskTemplate } from '@linux-cfs-eevdf-visualizer/engine';
 import { useEffect, useState } from 'react';
 import { HZ_OPTIONS, MAX_SCHEDULERS, type Config } from '../config';
 import { toNs, validate } from '../share';

@@ -1,6 +1,6 @@
 // Runs a simulation once and keeps the scheduler's view after every event, so the UI can
 // scrub backwards and forwards by array lookup instead of re-running.
-import { SCHEDULERS, Simulation, computeMetrics, type Metrics, type Ns, type SchedulerView, type SimResult, type TaskSpec } from '@cfs-viz/engine';
+import { SCHEDULERS, Simulation, computeMetrics, type Metrics, type Ns, type SchedulerView, type SimResult, type TaskSpec } from '@linux-cfs-eevdf-visualizer/engine';
 
 export interface Step {
   time: Ns;

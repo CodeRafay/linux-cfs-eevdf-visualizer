@@ -1,4 +1,4 @@
-import { PRESETS, type Ns, type WorkloadSpec } from '@cfs-viz/engine';
+import { PRESETS, type Ns, type WorkloadSpec } from '@linux-cfs-eevdf-visualizer/engine';
 
 // Everything that determines a set of runs. Runs are deterministic, so this is all a shared link needs.
 export interface Config {

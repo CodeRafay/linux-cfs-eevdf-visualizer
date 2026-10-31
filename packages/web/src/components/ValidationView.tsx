@@ -1,4 +1,4 @@
-import type { CompareSummary, ConfigResult, FileResult } from '@cfs-viz/bench/types';
+import type { CompareSummary, ConfigResult, FileResult } from '@linux-cfs-eevdf-visualizer/bench/types';
 import { scaleLinear } from 'd3-scale';
 import validationData from '../../../../results/validation/summary.json';
 import { schedulerColor } from '../config';

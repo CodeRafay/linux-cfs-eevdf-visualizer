@@ -1,4 +1,4 @@
-import { METRIC_COLUMNS, metricRows, toCsv } from '@cfs-viz/engine';
+import { METRIC_COLUMNS, metricRows, toCsv } from '@linux-cfs-eevdf-visualizer/engine';
 import type { Config } from './config';
 import type { Run } from './record';
 

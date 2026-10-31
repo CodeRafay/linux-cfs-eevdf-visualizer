@@ -1,4 +1,4 @@
-import type { Ns } from '@cfs-viz/engine';
+import type { Ns } from '@linux-cfs-eevdf-visualizer/engine';
 import { fmtMs } from '../config';
 import { Explain } from './Explain';
 

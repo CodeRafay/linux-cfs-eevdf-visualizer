@@ -1,4 +1,4 @@
-# CFS-Viz
+# Linux CFS & EEVDF Visualizer
 
 A browser-based simulator and visualizer of the Linux Completely Fair Scheduler (CFS) and its successor EEVDF, compared against Round Robin and MLFQ baselines. **Single CPU model.**
 
@@ -25,14 +25,14 @@ Workers with different nice values were pinned to one CPU of a real kernel, and 
 | EEVDF, Linux 6.6 (HZ 250) | same | 0.034 percentage points |
 | EEVDF, Linux 7.0 (HZ 1000), GitHub runner (cross-check) | same | 0.014 percentage points |
 
-The acceptance threshold is 0.5 percentage points per worker, and every configuration passes. Method, full tables and limitations (this checks CPU shares of always-running tasks, not latencies) are in [docs/VALIDATION.md](docs/VALIDATION.md). Re-run with `sudo bash packages/bench/validate.sh <label>` and `pnpm --filter @cfs-viz/bench compare`.
+The acceptance threshold is 0.5 percentage points per worker, and every configuration passes. Method, full tables and limitations (this checks CPU shares of always-running tasks, not latencies) are in [docs/VALIDATION.md](docs/VALIDATION.md). Re-run with `sudo bash packages/bench/validate.sh <label>` and `pnpm --filter @linux-cfs-eevdf-visualizer/bench compare`.
 
-The benchmark across all presets and schedulers (`pnpm --filter @cfs-viz/bench bench`) is in `results/bench/` and the app's Benchmarks tab.
+The benchmark across all presets and schedulers (`pnpm --filter @linux-cfs-eevdf-visualizer/bench bench`) is in `results/bench/` and the app's Benchmarks tab.
 
 ## Develop
 
     pnpm install
     pnpm lint && pnpm typecheck && pnpm test && pnpm build
-    pnpm --filter @cfs-viz/web dev
+    pnpm --filter @linux-cfs-eevdf-visualizer/web dev
 
 License: MIT.

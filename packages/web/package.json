@@ -1,5 +1,5 @@
 {
-  "name": "@cfs-viz/web",
+  "name": "@linux-cfs-eevdf-visualizer/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,14 +10,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cfs-viz/engine": "workspace:*",
+    "@linux-cfs-eevdf-visualizer/engine": "workspace:*",
     "d3-hierarchy": "^3.1.2",
     "d3-scale": "^4.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cfs-viz/bench": "workspace:*",
+    "@linux-cfs-eevdf-visualizer/bench": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
     "@types/d3-hierarchy": "^3.1.7",
     "@types/d3-scale": "^4.0.9",

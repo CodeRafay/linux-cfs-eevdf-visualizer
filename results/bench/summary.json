@@ -1,5 +1,5 @@
 {
-  "command": "pnpm --filter @cfs-viz/bench bench",
+  "command": "pnpm --filter @linux-cfs-eevdf-visualizer/bench bench",
   "seeds": [
     1,
     2,

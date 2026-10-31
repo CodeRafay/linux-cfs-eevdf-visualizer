@@ -1,4 +1,4 @@
-import type { Ns, TreeShape } from '@cfs-viz/engine';
+import type { Ns, TreeShape } from '@linux-cfs-eevdf-visualizer/engine';
 import { hierarchy, tree as treeLayout } from 'd3-hierarchy';
 import { fmtMs, taskColor } from '../config';
 import { useWidth } from '../useWidth';

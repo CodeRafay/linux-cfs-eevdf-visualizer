@@ -1,10 +1,10 @@
 // Simulator vs real kernel: reads results/validation/*.csv written by validate.sh, simulates the
 // same workers with the tunables recorded in each file's header, and writes summary.json.
-// `pnpm --filter @cfs-viz/bench compare`. docs/VALIDATION.md §4 explains the method.
+// `pnpm --filter @linux-cfs-eevdf-visualizer/bench compare`. docs/VALIDATION.md §4 explains the method.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import type { CompareSummary, FileResult, Stats } from './types';
-import { Cfs, Eevdf, niceToWeight, simulate, tickNsec, type Ns, type Scheduler, type TaskSpec } from '@cfs-viz/engine';
+import { Cfs, Eevdf, niceToWeight, simulate, tickNsec, type Ns, type Scheduler, type TaskSpec } from '@linux-cfs-eevdf-visualizer/engine';
 
 // Acceptable |kernel - simulator| per worker, in percentage points. Set after the first WSL runs
 // (worst observed 0.073 pp; tick rounding of a 10 s window at HZ 100 is up to 0.1 pp).
@@ -151,7 +151,7 @@ export function runCompare(dir: URL = VALIDATION_DIR): CompareSummary {
     // no runs yet
   }
   const files = names.map((f) => compareFile(parseValidationCsv(readFileSync(new URL(f, dir), 'utf8'), f)));
-  return { command: 'pnpm --filter @cfs-viz/bench compare', thresholdPp: THRESHOLD_PP, files };
+  return { command: 'pnpm --filter @linux-cfs-eevdf-visualizer/bench compare', thresholdPp: THRESHOLD_PP, files };
 }
 
 export const compareJson = (s: CompareSummary) => JSON.stringify(s, null, 2) + '\n';

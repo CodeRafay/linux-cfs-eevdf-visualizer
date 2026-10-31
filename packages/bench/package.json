@@ -1,5 +1,5 @@
 {
-  "name": "@cfs-viz/bench",
+  "name": "@linux-cfs-eevdf-visualizer/bench",
   "private": true,
   "type": "module",
   "exports": {
@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cfs-viz/engine": "workspace:*"
+    "@linux-cfs-eevdf-visualizer/engine": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
