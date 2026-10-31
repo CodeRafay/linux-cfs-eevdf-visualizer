@@ -2,6 +2,8 @@ import { PRESETS, SCHEDULERS, type DistSpec, type TaskTemplate } from '@cfs-viz/
 import { useEffect, useState } from 'react';
 import { HZ_OPTIONS, MAX_SCHEDULERS, type Config } from '../config';
 import { toNs, validate } from '../share';
+import { Explain } from './Explain';
+import type { Term } from '../explain';
 
 interface Props {
   config: Config;
@@ -26,18 +28,18 @@ export function Editor({ config, onChange }: Props) {
     <div className="flex flex-col gap-2 text-sm">
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-1">
-          workload
+          workload<Explain term="workload" />
           <select className={field} value={config.workload.name} onChange={(e) => set({ workload: PRESETS.find((p) => p.name === e.target.value) ?? config.workload })}>
             {!PRESETS.some((p) => p.name === config.workload.name) && <option value={config.workload.name}>{config.workload.name}</option>}
             {PRESETS.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
           </select>
         </label>
         <label className="flex items-center gap-1">
-          seed
+          seed<Explain term="seed" />
           <input className={num} type="number" min={0} value={config.seed} onChange={(e) => set({ seed: Math.min(2 ** 32 - 1, Math.max(0, Math.floor(Number(e.target.value) || 0))) })} />
         </label>
-        <label className="flex items-center gap-1" title="Kernel defaults: CFS 100 Hz (WSL 5.15), EEVDF 250 Hz (WSL 6.6). 0 = preempt at the exact slice end.">
-          HZ
+        <label className="flex items-center gap-1">
+          HZ<Explain term="hz" />
           <select className={field} value={config.hz} onChange={(e) => set({ hz: Number(e.target.value) })}>
             {HZ_OPTIONS.map((hz) => <option key={hz} value={hz}>{hz === 0 ? '0 (exact)' : hz}</option>)}
           </select>
@@ -48,6 +50,7 @@ export function Editor({ config, onChange }: Props) {
             <label key={key} className="flex items-center gap-1">
               <input type="checkbox" checked={config.schedulers.includes(key)} onChange={() => toggle(key)} />
               {make().name}
+              <Explain term={key as Term} />
             </label>
           ))}
         </fieldset>
@@ -89,7 +92,9 @@ function TaskEditor({ config, onChange }: Props) {
         <table>
           <thead>
             <tr className="text-left text-xs text-slate-500">
-              {['name', 'count', 'nice', 'arrival', 'cpu burst', 'io sleep', 'cycles', ''].map((h) => <th key={h} className="px-1 font-normal">{h}</th>)}
+              {(['name', 'count', 'nice', 'arrival', 'cpu burst', 'io sleep', 'cycles', ''] as const).map((h) => (
+                <th key={h} className="px-1 font-normal">{h}{h === 'nice' && <Explain term="nice" />}{h === 'cpu burst' && <Explain term="task" />}</th>
+              ))}
             </tr>
           </thead>
           <tbody>

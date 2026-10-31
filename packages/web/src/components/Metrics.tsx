@@ -3,6 +3,7 @@ import { fmtMs, taskColor, type Config } from '../config';
 import { download, metricsCsv, runsJson } from '../exportData';
 import type { Run } from '../record';
 import { useWidth } from '../useWidth';
+import { Explain } from './Explain';
 
 const pct = (x: number) => (Number.isFinite(x) ? `${(x * 100).toFixed(1)}%` : '–');
 const ms = (x: number | null) => (x === null || !Number.isFinite(x) ? '–' : fmtMs(x, 2));
@@ -26,9 +27,9 @@ export function Metrics({ runs, config }: { runs: Run[]; config: Config }) {
           <thead>
             <tr className="border-b border-slate-300 dark:border-slate-700">
               <th className={th}>Scheduler</th>
-              <th className={th} title="Jain's index over share / expected share: 1 = perfectly weighted-fair">Jain</th>
-              <th className={th}>Context switches</th>
-              <th className={th}>Finished / s</th>
+              <th className={th}>Jain<Explain term="jain" /></th>
+              <th className={th}>Context switches<Explain term="contextSwitch" /></th>
+              <th className={th}>Finished / s<Explain term="throughput" /></th>
               <th className={th}>Busy</th>
             </tr>
           </thead>
@@ -56,11 +57,11 @@ export function Metrics({ runs, config }: { runs: Run[]; config: Config }) {
             </tr>
             <tr className="border-b border-slate-300 text-xs dark:border-slate-700">
               {runs.flatMap((r) => [
-                <th key={`${r.key}s`} className={`${th} border-l border-slate-300 dark:border-slate-700`}>share / expected</th>,
-                <th key={`${r.key}w`} className={th} title="Total time runnable but not running">wait</th>,
-                <th key={`${r.key}5`} className={th} title="Ready (arrive or wake) to first run after it">latency p95</th>,
+                <th key={`${r.key}s`} className={`${th} border-l border-slate-300 dark:border-slate-700`}>share<Explain term="share" />/ expected<Explain term="expectedShare" /></th>,
+                <th key={`${r.key}w`} className={th}>wait<Explain term="wait" /></th>,
+                <th key={`${r.key}5`} className={th}>latency p95<Explain term="latency" /></th>,
                 <th key={`${r.key}9`} className={th}>p99</th>,
-                <th key={`${r.key}m`} className={th} title="Longest single runnable-but-not-running interval">max starvation</th>,
+                <th key={`${r.key}m`} className={th}>max starvation<Explain term="starvation" /></th>,
               ])}
             </tr>
           </thead>
@@ -100,7 +101,7 @@ function ShareChart({ runs }: { runs: Run[] }) {
   const group = runs.length * BAR + 8;
   return (
     <div ref={ref} className="min-w-0">
-      <h3 className="text-sm font-semibold">CPU share vs expected</h3>
+      <h3 className="text-sm font-semibold">CPU share vs expected<Explain term="expectedShare" /></h3>
       <p className="text-xs text-slate-500">
         Bars top to bottom: {runs.map((r) => r.name).join(', ')}. Tick = expected share by weight over the time the task was runnable.
       </p>

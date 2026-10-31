@@ -4,6 +4,7 @@ import { Controls } from './components/Controls';
 import { Detail } from './components/Detail';
 import { Metrics } from './components/Metrics';
 import { Editor } from './components/Editor';
+import { Explain } from './components/Explain';
 import { Timeline } from './components/Timeline';
 import { DEFAULT_CONFIG, type Config } from './config';
 import { nextStepTime, prevStepTime, record } from './record';
@@ -96,6 +97,32 @@ export function App() {
           {copied ? 'Link copied' : 'Copy link to this run'}
         </button>
       </header>
+      <details open className="rounded border border-sky-300 bg-sky-50 p-3 text-sm dark:border-sky-800 dark:bg-sky-950">
+        <summary className="cursor-pointer font-semibold">New here? Start here</summary>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>
+            Pick a workload<Explain term="workload" /> and tick the schedulers to compare. Each task<Explain term="task" /> needs the CPU for a while, then
+            sleeps.
+          </li>
+          <li>
+            Press ▶ play or step ▶ and watch the timelines<Explain term="timeline" />. Only one bar is coloured at a time: there is one CPU
+            <Explain term="singleCpu" />.
+          </li>
+          <li>
+            Click a scheduler&apos;s name to look inside it below. CFS<Explain term="cfs" /> and EEVDF<Explain term="eevdf" /> keep waiting tasks in a
+            red-black tree<Explain term="rbtree" /> sorted by vruntime<Explain term="vruntime" />.
+          </li>
+          <li>
+            Try the <em>nice-spread</em> workload: tasks with different nice<Explain term="nice" /> values get different CPU shares under CFS and EEVDF, but
+            equal shares under Round Robin.
+          </li>
+          <li>
+            Scroll to the metrics: compare each task&apos;s share with its expected share<Explain term="expectedShare" />, and the latency
+            <Explain term="latency" /> of the interactive task in <em>interactive-vs-batch</em>.
+          </li>
+        </ol>
+        <p className="mt-2 text-slate-600 dark:text-slate-400">Every ? button explains the word next to it.</p>
+      </details>
       {linkError && <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-900">{linkError}</p>}
       <Editor config={config} onChange={change} />
       <Controls t={t} end={end} playing={playing} speed={speed} windowNs={windowNs} onSeek={(v) => { setPlaying(false); setT(v); }} onPlay={play} onStep={step} onSpeed={setSpeed} onWindow={setWindowNs} />

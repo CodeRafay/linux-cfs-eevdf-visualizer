@@ -3,6 +3,7 @@ import { scaleLinear } from 'd3-scale';
 import { useMemo } from 'react';
 import { taskColor } from '../config';
 import { useWidth } from '../useWidth';
+import { Explain } from './Explain';
 import type { Run } from '../record';
 
 const LABEL = 90;
@@ -35,10 +36,13 @@ export function Timeline({ run, t, from, to, focused, onFocus, onSeek }: Props) 
 
   return (
     <section ref={ref} className={`min-w-0 overflow-hidden rounded border p-2 ${focused ? 'border-sky-500' : 'border-slate-300 dark:border-slate-700'}`}>
-      <button className="mb-1 text-left font-semibold" onClick={onFocus} aria-pressed={focused}>
+      <div className="mb-1 flex items-center">
+      <button className="text-left font-semibold" onClick={onFocus} aria-pressed={focused}>
         {run.name} {focused && <span className="text-xs font-normal text-sky-600">(details below)</span>}
         {run.truncated && <span className="ml-2 text-xs font-normal text-amber-600">snapshots stop at step {run.steps.length}</span>}
       </button>
+      <Explain term="timeline" />
+      </div>
       <svg width={W} height={h} className="cursor-crosshair select-none" role="img" aria-label={`${run.name} timeline`} onClick={seek}>
         {x.ticks(6).map((v) => (
           <g key={v}>

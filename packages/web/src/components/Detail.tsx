@@ -4,6 +4,7 @@ import { stepIndexAt, type Run } from '../record';
 import { LagView } from './LagView';
 import { QueueView, mlfqLabel } from './QueueView';
 import { TreeView } from './TreeView';
+import { Terms } from './Explain';
 
 interface Props {
   run: Run;
@@ -27,6 +28,7 @@ export function Detail({ run, t }: Props) {
     body = (
       <>
         <Running name={v.curr === null ? null : name(v.curr)} detail={v.curr === null ? '' : `v ${fmtMs(v.vruntime[v.curr]!)}`} extra={`min_vruntime ${fmtMs(v.minVruntime)}`} />
+        <Terms terms={['cfs', 'runqueue', 'vruntime', 'minVruntime', 'weight', 'rbtree', 'leftmost', 'nil', 'buddy', 'sleeper', 'preemption']} />
         <TreeView tree={v.tree} name={name} highlight={v.runqueue[0] ?? null} highlightLabel="leftmost" badges={badges} />
         <p className="text-sm text-slate-500">
           The tree is keyed by vruntime. CFS picks the leftmost node (smallest vruntime) unless a next/last buddy is within wakeup_granularity of it
@@ -47,6 +49,7 @@ export function Detail({ run, t }: Props) {
           detail={curr ? `v ${fmtMs(curr.vruntime)}, deadline ${fmtMs(curr.deadline)}${v.parity ? ', running to parity' : ''}` : ''}
           extra={`V ${fmtMs(v.V)}`}
         />
+        <Terms terms={['eevdf', 'runqueue', 'vruntime', 'V', 'lag', 'eligible', 'request', 'deadline', 'minDeadline', 'parity', 'rbtree', 'nil']} />
         <TreeView tree={v.tree} name={name} highlight={best?.id ?? null} highlightLabel="earliest eligible deadline" dimmed={(id) => !byId.get(id)?.eligible} />
         <p className="text-sm text-slate-500">
           Still keyed by vruntime, but each node also stores min_deadline of its subtree, so __pick_eevdf (fair.c:875 @ v6.6) finds the eligible task (v ≤ V, solid outline)
@@ -60,6 +63,7 @@ export function Detail({ run, t }: Props) {
     body = (
       <>
         <Running name={step.curr === null ? null : name(step.curr)} detail="" extra="" />
+        <Terms terms={['mlfq', 'runqueue', 'slice', 'preemption']} />
         <QueueView queues={v.levels.map((ids, i) => ({ label: mlfqLabel(i, MLFQ_DEFAULTS.quanta[i]!), ids }))} name={name} />
         <p className="text-sm text-slate-500">
           Highest non-empty level runs, round robin within a level. A job is demoted once it has used its level&apos;s allotment, however often it slept
@@ -71,6 +75,7 @@ export function Detail({ run, t }: Props) {
     body = (
       <>
         <Running name={step.curr === null ? null : name(step.curr)} detail="" extra="" />
+        <Terms terms={['rr', 'runqueue', 'slice']} />
         <QueueView queues={[{ label: 'FIFO run queue (head first)', ids: step.view.runqueue }]} name={name} />
         <p className="text-sm text-slate-500">Round Robin: the head runs for a fixed quantum ({fmtMs(RR_TIMESLICE, 0)}), then goes to the tail. Nice is ignored.</p>
       </>

@@ -1,5 +1,6 @@
 import type { Ns } from '@cfs-viz/engine';
 import { fmtMs } from '../config';
+import { Explain } from './Explain';
 
 export const SPEEDS = [0.001, 0.01, 0.1, 1]; // simulated seconds per real second
 export const WINDOWS: { label: string; ns: Ns }[] = [
@@ -31,6 +32,7 @@ export function Controls({ t, end, playing, speed, windowNs, onSeek, onPlay, onS
       <button className={btn} onClick={() => onStep(-1)} aria-label="Previous event">◀ step</button>
       <button className={btn} onClick={() => onPlay(!playing)} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '⏸ pause' : '▶ play'}</button>
       <button className={btn} onClick={() => onStep(1)} aria-label="Next event">step ▶</button>
+      <Explain term="step" />
       <label className="flex items-center gap-1">
         speed
         <select className={btn} value={speed} onChange={(e) => onSpeed(Number(e.target.value))}>
@@ -38,7 +40,7 @@ export function Controls({ t, end, playing, speed, windowNs, onSeek, onPlay, onS
         </select>
       </label>
       <label className="flex items-center gap-1">
-        window
+        window<Explain term="window" />
         <select className={btn} value={windowNs} onChange={(e) => onWindow(Number(e.target.value))}>
           {WINDOWS.map((w) => <option key={w.label} value={w.ns}>{w.label}</option>)}
         </select>
