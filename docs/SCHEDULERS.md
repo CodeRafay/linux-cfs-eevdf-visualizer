@@ -191,7 +191,7 @@ Function bodies compared: `avg_vruntime`, `entity_eligible`, `__pick_eevdf`, `pi
 
 ### 3.4 Known later changes (not modelled)
 
-Upstream EEVDF kept changing after 6.6. The GitHub `ubuntu-24.04` runner (6.17 at the time of writing) includes these changes, so its results are a cross-check, not a like-for-like comparison.
+Upstream EEVDF kept changing after 6.6. The GitHub `ubuntu-24.04` runner (6.17 on 2026-10-26, 7.0 on 2026-10-31) includes these changes, so its results are a cross-check, not a like-for-like comparison.
 
 Verified so far:
 
@@ -206,7 +206,7 @@ Measured on the runner (2026-10-26, `results/kernel-check/github-ubuntu-24.04_20
 - `base_slice_ns = 1 400 000`, which is `700 000 × (1 + ilog2(2))`. This confirms the §1.3 scaling.
 - `tunable_scaling = 1` (LOG), and `/proc/<pid>/schedstat` is available.
 
-So the simulator config for the runner is: base slice 1.4 ms and HZ 1000. Further behavioural changes between 6.6 and 6.17 will be added here with tags when the runner's share results are analysed.
+So the simulator config for the runner is: base slice 1.4 ms and HZ 1000. The 2026-10-31 share run found the runner on `7.0.0-1017-azure` with the same base slice (1.4 ms) and HZ (1000). Its shares match the model within 0.014 pp (VALIDATION.md §4.4). Changes after v6.6 that only affect sleeping or waking tasks do not show up in that experiment, so they were not catalogued further; v6.18–v7.0 source was not checked.
 
 ---
 

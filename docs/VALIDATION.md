@@ -6,7 +6,7 @@ The validation checks one claim: the simulator predicts the CPU shares that a re
 |---|---|---|---|---|
 | WSL2, custom kernel | `5.15.167.4-microsoft-standard-WSL2` | CFS | 100 | ×4 (8 vCPUs) |
 | WSL2, default kernel | `6.6.87.2-microsoft-standard-WSL2` | EEVDF (v6.6) | 250 | ×4 (8 vCPUs) |
-| GitHub `ubuntu-24.04` runner | `6.17.0-1022-azure` (2026-10-26) | EEVDF (v6.17) | 1000 | ×2 (2 vCPUs) |
+| GitHub `ubuntu-24.04` runner | `6.17.0-1022-azure` (2026-10-26 kernel check), `7.0.0-1017-azure` (2026-10-31 share run) | EEVDF | 1000 | ×2 (2 vCPUs) |
 
 Sources for these numbers are in [SCHEDULERS.md](SCHEDULERS.md) §1.3, §1.4 and §3.4.
 
@@ -163,7 +163,7 @@ pnpm --filter @cfs-viz/bench compare   # reads results/validation/*.csv, writes 
 
 **Acceptance threshold: every worker within 0.5 pp of the simulator.** It was set after the first WSL runs: the worst observed error was 0.073 pp, and the simulator's own tick rounding of a 10 s window is up to 0.1 pp at HZ 100. 0.5 pp leaves room for noisier machines but would still catch a wrong weight (one nice step moves a share by several pp). The threshold is `THRESHOLD_PP` in `compare.ts`, and each configuration records pass or fail.
 
-All numbers below come from `results/validation/summary.json` (`pnpm --filter @cfs-viz/bench compare`). WSL runs: 2026-10-31, same laptop (8 vCPUs), warm-up 2 s, window 10 s, 10 repeats per configuration.
+All numbers below come from `results/validation/summary.json` (`pnpm --filter @cfs-viz/bench compare`). All runs: 2026-10-31, warm-up 2 s, window 10 s, 10 repeats per configuration. The WSL runs are on the same laptop (8 vCPUs); the runner is a 2-vCPU GitHub `ubuntu-24.04` VM.
 
 | Kernel | Config | Workers (nice) | Mean |error| | Max |error| | Worker CPU-0 utilisation (mean, min) | Result |
 |---|---|---|---|---|---|---|
@@ -173,6 +173,9 @@ All numbers below come from `results/validation/summary.json` (`pnpm --filter @c
 | EEVDF 6.6.87.2, HZ 250 | pair | 0, 5 | 0.015 pp | 0.015 pp | 99.9 %, 98.4 % | pass |
 | EEVDF 6.6.87.2, HZ 250 | spread | −10, −5, 0, 5, 10 | 0.026 pp | 0.034 pp | 99.8 %, 98.7 % | pass |
 | EEVDF 6.6.87.2, HZ 250 | equal | 0, 0, 0 | 0.019 pp | 0.029 pp | 99.8 %, 98.5 % | pass |
+| EEVDF 7.0.0, HZ 1000 (runner) | pair | 0, 5 | 0.009 pp | 0.009 pp | 99.8 %, 99.0 % | pass |
+| EEVDF 7.0.0, HZ 1000 (runner) | spread | −10, −5, 0, 5, 10 | 0.007 pp | 0.014 pp | 99.9 %, 99.9 % | pass |
+| EEVDF 7.0.0, HZ 1000 (runner) | equal | 0, 0, 0 | 0.005 pp | 0.008 pp | 99.9 %, 99.9 % | pass |
 
 The spread configuration in detail (CPU share; the ± is the sd over the 10 repeats):
 
@@ -184,7 +187,7 @@ The spread configuration in detail (CPU share; the ± is the sd over the 10 repe
 | 5 | 2.37 % | 2.40 % | 2.39 % ± 0.03 | 2.36 % | 2.39 % ± 0.01 |
 | 10 | 0.78 % | 0.80 % | 0.79 % ± 0.02 | 0.80 % | 0.77 % ± 0.01 |
 
-GitHub runner (6.17, cross-check): pending.
+**GitHub runner (cross-check).** Between the week 1 kernel check (6.17, 2026-10-26) and this run, the runner image moved to **Linux 7.0** (`7.0.0-1017-azure`). The run header records base slice 1.4 ms and HZ 1000, and `compare.ts` used those, plus the v6.12+ new-task placement. The model follows v6.6, and the EEVDF changes after 6.17 were not checked against source (SCHEDULERS.md §3.4). The result is still within 0.014 pp. That is expected for this experiment: always-runnable workers never sleep, so later changes to sleep and wakeup handling (e.g. delayed dequeue) do not come into play.
 
 ### 4.5 What this does and does not show
 
@@ -193,4 +196,5 @@ GitHub runner (6.17, cross-check): pending.
 - It does **not** validate latencies, slice lengths, wakeup placement or anything involving sleeping tasks: long-run shares of CPU hogs are the one quantity that can be measured cleanly from user space. Those parts of the model rest on the source citations in SCHEDULERS.md and the engine tests.
 - **Utilisation is approximate (about ±1 %).** The clock and each counter are read by separate short-lived processes (`date`, `cut`) a few ms apart, which is why a few repeats read slightly above 100 % (up to 100.8 %). Shares are not affected: each worker's counter is read in the same order at the start and the end, so every worker's window has the same length.
 - WSL is a virtual machine. Hypervisor time stealing shows up as the same slowdown for all workers on CPU 0, so it changes the absolute CPU time but hardly the shares.
+- The runner is a different machine with a newer kernel (7.0) than the model (v6.6). It is a public, re-runnable cross-check, not a like-for-like comparison.
 - CFS vs EEVDF on WSL also differ in HZ (100 vs 250). That doesn't affect long-run shares, but it would matter for any latency comparison.
