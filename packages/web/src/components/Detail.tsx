@@ -1,6 +1,8 @@
-import type { CfsView, EevdfView, Ns, TraceEntry } from '@cfs-viz/engine';
+import { MLFQ_DEFAULTS, RR_TIMESLICE, type CfsView, type EevdfView, type MlfqView, type Ns, type TraceEntry } from '@cfs-viz/engine';
 import { fmtMs } from '../config';
 import { stepIndexAt, type Run } from '../record';
+import { LagView } from './LagView';
+import { QueueView, mlfqLabel } from './QueueView';
 import { TreeView } from './TreeView';
 
 interface Props {
@@ -50,10 +52,29 @@ export function Detail({ run, t }: Props) {
           Still keyed by vruntime, but each node also stores min_deadline of its subtree, so __pick_eevdf (fair.c:875 @ v6.6) finds the eligible task (v ≤ V, solid outline)
           with the earliest virtual deadline in O(log n). Dashed = not eligible. RUN_TO_PARITY keeps the running task until its deadline renews.
         </p>
+        <LagView view={v} name={name} />
+      </>
+    );
+  } else if (run.key === 'mlfq') {
+    const v = step.view as MlfqView;
+    body = (
+      <>
+        <Running name={step.curr === null ? null : name(step.curr)} detail="" extra="" />
+        <QueueView queues={v.levels.map((ids, i) => ({ label: mlfqLabel(i, MLFQ_DEFAULTS.quanta[i]!), ids }))} name={name} />
+        <p className="text-sm text-slate-500">
+          Highest non-empty level runs, round robin within a level. A job is demoted once it has used its level&apos;s allotment, however often it slept
+          (OSTEP ch. 8, Rule 4). Every {fmtMs(MLFQ_DEFAULTS.boostPeriod, 0)} all jobs go back to the top (Rule 5). Nice is ignored.
+        </p>
       </>
     );
   } else {
-    body = <p className="text-sm text-slate-500">Run queue: {step.view.runqueue.map(name).join(' → ') || 'empty'}</p>;
+    body = (
+      <>
+        <Running name={step.curr === null ? null : name(step.curr)} detail="" extra="" />
+        <QueueView queues={[{ label: 'FIFO run queue (head first)', ids: step.view.runqueue }]} name={name} />
+        <p className="text-sm text-slate-500">Round Robin: the head runs for a fixed quantum ({fmtMs(RR_TIMESLICE, 0)}), then goes to the tail. Nice is ignored.</p>
+      </>
+    );
   }
 
   return (
