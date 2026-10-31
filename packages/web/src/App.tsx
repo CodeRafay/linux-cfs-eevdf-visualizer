@@ -1,6 +1,7 @@
 import { expand, type Ns } from '@cfs-viz/engine';
 import { useEffect, useMemo, useState } from 'react';
 import { Controls } from './components/Controls';
+import { Detail } from './components/Detail';
 import { Editor } from './components/Editor';
 import { Timeline } from './components/Timeline';
 import { DEFAULT_CONFIG, type Config } from './config';
@@ -68,6 +69,7 @@ export function App() {
           <Timeline key={run.key} run={run} t={t} from={from} to={to} focused={run === focused} onFocus={() => setFocus(i)} onSeek={(v) => { setPlaying(false); setT(v); }} />
         ))}
       </div>
+      <Detail run={focused} t={t} />
     </div>
   );
 }
