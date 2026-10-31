@@ -3,6 +3,190 @@
   "thresholdPp": 0.5,
   "files": [
     {
+      "file": "github-ubuntu-24.04_7.0.0-1017-azure_2026-10-31.csv",
+      "env": "github-ubuntu-24.04",
+      "uname": "7.0.0-1017-azure",
+      "scheduler": "EEVDF",
+      "hz": 1000,
+      "date": "2026-10-31T20:38:46Z",
+      "tunables": {
+        "base_slice_ns": 1400000
+      },
+      "warmupS": 2,
+      "windowS": 10,
+      "configs": [
+        {
+          "name": "pair",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": 0,
+              "theory": 0.753495,
+              "simulated": 0.7534,
+              "measured": {
+                "mean": 0.753493,
+                "sd": 0.000056,
+                "min": 0.753413,
+                "max": 0.753598
+              },
+              "errorPp": 0.0093
+            },
+            {
+              "task": 1,
+              "nice": 5,
+              "theory": 0.246505,
+              "simulated": 0.2466,
+              "measured": {
+                "mean": 0.246507,
+                "sd": 0.000056,
+                "min": 0.246402,
+                "max": 0.246587
+              },
+              "errorPp": -0.0093
+            }
+          ],
+          "meanAbsErrorPp": 0.0093,
+          "maxAbsErrorPp": 0.0093,
+          "pass": true,
+          "utilisation": {
+            "mean": 0.998475,
+            "min": 0.99035
+          }
+        },
+        {
+          "name": "spread",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": -10,
+              "theory": 0.675343,
+              "simulated": 0.6754,
+              "measured": {
+                "mean": 0.675356,
+                "sd": 0.00006,
+                "min": 0.675241,
+                "max": 0.675413
+              },
+              "errorPp": -0.0044
+            },
+            {
+              "task": 1,
+              "nice": -5,
+              "theory": 0.220753,
+              "simulated": 0.2208,
+              "measured": {
+                "mean": 0.220727,
+                "sd": 0.000071,
+                "min": 0.220626,
+                "max": 0.220866
+              },
+              "errorPp": -0.0073
+            },
+            {
+              "task": 2,
+              "nice": 0,
+              "theory": 0.072429,
+              "simulated": 0.0724,
+              "measured": {
+                "mean": 0.072446,
+                "sd": 0.000082,
+                "min": 0.072331,
+                "max": 0.072529
+              },
+              "errorPp": 0.0046
+            },
+            {
+              "task": 3,
+              "nice": 5,
+              "theory": 0.023695,
+              "simulated": 0.0236,
+              "measured": {
+                "mean": 0.02374,
+                "sd": 0.000075,
+                "min": 0.0236,
+                "max": 0.02379
+              },
+              "errorPp": 0.014
+            },
+            {
+              "task": 4,
+              "nice": 10,
+              "theory": 0.00778,
+              "simulated": 0.0078,
+              "measured": {
+                "mean": 0.007731,
+                "sd": 0.000131,
+                "min": 0.00758,
+                "max": 0.007956
+              },
+              "errorPp": -0.0069
+            }
+          ],
+          "meanAbsErrorPp": 0.00744,
+          "maxAbsErrorPp": 0.014,
+          "pass": true,
+          "utilisation": {
+            "mean": 0.999136,
+            "min": 0.999033
+          }
+        },
+        {
+          "name": "equal",
+          "repeats": 10,
+          "tasks": [
+            {
+              "task": 0,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.3334,
+              "measured": {
+                "mean": 0.333321,
+                "sd": 0.000059,
+                "min": 0.333195,
+                "max": 0.333408
+              },
+              "errorPp": -0.0079
+            },
+            {
+              "task": 1,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.3333,
+              "measured": {
+                "mean": 0.333343,
+                "sd": 0.00009,
+                "min": 0.333193,
+                "max": 0.33347
+              },
+              "errorPp": 0.0043
+            },
+            {
+              "task": 2,
+              "nice": 0,
+              "theory": 0.333333,
+              "simulated": 0.3333,
+              "measured": {
+                "mean": 0.333336,
+                "sd": 0.00005,
+                "min": 0.333261,
+                "max": 0.333415
+              },
+              "errorPp": 0.0036
+            }
+          ],
+          "meanAbsErrorPp": 0.005267,
+          "maxAbsErrorPp": 0.0079,
+          "pass": true,
+          "utilisation": {
+            "mean": 0.999358,
+            "min": 0.999201
+          }
+        }
+      ]
+    },
+    {
       "file": "wsl_5.15.167.4-microsoft-standard-WSL2+_2026-10-31.csv",
       "env": "wsl",
       "uname": "5.15.167.4-microsoft-standard-WSL2+",
