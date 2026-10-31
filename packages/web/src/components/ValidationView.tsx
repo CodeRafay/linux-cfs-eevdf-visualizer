@@ -55,7 +55,12 @@ function FileBlock({ f }: { f: FileResult }) {
 function ConfigBlock({ c, scheduler }: { c: ConfigResult; scheduler: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <h4 className="text-sm font-semibold">{CONFIG_LABEL[c.name] ?? c.name}</h4>
+      <h4 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+        {CONFIG_LABEL[c.name] ?? c.name}
+        <span className={`rounded px-2 py-0.5 text-xs font-normal ${c.pass ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-900'}`}>
+          {c.pass ? `✓ pass: every worker within ${validation.thresholdPp} pp of the simulator` : `✗ fail: a worker is more than ${validation.thresholdPp} pp off`}
+        </span>
+      </h4>
       <p className="text-xs text-slate-500">
         {c.repeats} repeats · mean |error| {c.meanAbsErrorPp.toFixed(3)} pp, max {c.maxAbsErrorPp.toFixed(3)} pp · workers used {pct(c.utilisation.mean, 1)} of
         the CPU (lowest {pct(c.utilisation.min, 1)}; the rest went to other processes)

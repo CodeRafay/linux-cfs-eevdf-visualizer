@@ -6,6 +6,9 @@ import { pathToFileURL } from 'node:url';
 import type { CompareSummary, FileResult, Stats } from './types';
 import { Cfs, Eevdf, niceToWeight, simulate, tickNsec, type Ns, type Scheduler, type TaskSpec } from '@cfs-viz/engine';
 
+// Acceptable |kernel - simulator| per worker, in percentage points. Set after the first WSL runs
+// (worst observed 0.073 pp; tick rounding of a 10 s window at HZ 100 is up to 0.1 pp).
+export const THRESHOLD_PP = 0.5;
 export const VALIDATION_DIR = new URL('../../../results/validation/', import.meta.url);
 const SEC = 1_000_000_000;
 
@@ -122,6 +125,7 @@ export function compareFile(vf: ValidationFile): FileResult {
       tasks,
       meanAbsErrorPp: r6(mean(abs)),
       maxAbsErrorPp: r6(Math.max(...abs)),
+      pass: Math.max(...abs) <= THRESHOLD_PP,
       utilisation: { mean: r6(mean(util)), min: r6(Math.min(...util)) },
     };
   });
@@ -147,7 +151,7 @@ export function runCompare(dir: URL = VALIDATION_DIR): CompareSummary {
     // no runs yet
   }
   const files = names.map((f) => compareFile(parseValidationCsv(readFileSync(new URL(f, dir), 'utf8'), f)));
-  return { command: 'pnpm --filter @cfs-viz/bench compare', files };
+  return { command: 'pnpm --filter @cfs-viz/bench compare', thresholdPp: THRESHOLD_PP, files };
 }
 
 export const compareJson = (s: CompareSummary) => JSON.stringify(s, null, 2) + '\n';
@@ -159,7 +163,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const f of summary.files) {
     console.log(`\n${f.file}: ${f.scheduler} ${f.uname}, HZ ${f.hz}`);
     for (const c of f.configs) {
-      console.log(`  ${c.name}: mean |error| ${c.meanAbsErrorPp.toFixed(3)} pp, max ${c.maxAbsErrorPp.toFixed(3)} pp, utilisation ${(c.utilisation.mean * 100).toFixed(1)}%`);
+      console.log(`  ${c.name}: ${c.pass ? 'PASS' : 'FAIL'} (<= ${THRESHOLD_PP} pp), mean |error| ${c.meanAbsErrorPp.toFixed(3)} pp, max ${c.maxAbsErrorPp.toFixed(3)} pp, utilisation ${(c.utilisation.mean * 100).toFixed(1)}%`);
       for (const t of c.tasks)
         console.log(`    nice ${String(t.nice).padStart(3)}: theory ${(t.theory * 100).toFixed(2)}%  sim ${(t.simulated * 100).toFixed(2)}%  kernel ${(t.measured.mean * 100).toFixed(2)}% ± ${(t.measured.sd * 100).toFixed(2)}  error ${t.errorPp.toFixed(3)} pp`);
     }

@@ -56,6 +56,7 @@ export interface ConfigResult {
   tasks: TaskResult[];
   meanAbsErrorPp: number;
   maxAbsErrorPp: number;
+  pass: boolean; // every worker within thresholdPp of the simulator
   utilisation: { mean: number; min: number }; // workers' CPU time / window: interference from other processes
 }
 
@@ -74,5 +75,6 @@ export interface FileResult {
 
 export interface CompareSummary {
   command: string;
+  thresholdPp: number;
   files: FileResult[];
 }

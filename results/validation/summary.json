@@ -1,5 +1,6 @@
 {
   "command": "pnpm --filter @cfs-viz/bench compare",
+  "thresholdPp": 0.5,
   "files": [
     {
       "file": "wsl_5.15.167.4-microsoft-standard-WSL2+_2026-10-31.csv",
@@ -49,6 +50,7 @@
           ],
           "meanAbsErrorPp": 0.0539,
           "maxAbsErrorPp": 0.0539,
+          "pass": true,
           "utilisation": {
             "mean": 0.999961,
             "min": 0.985983
@@ -126,6 +128,7 @@
           ],
           "meanAbsErrorPp": 0.01438,
           "maxAbsErrorPp": 0.0321,
+          "pass": true,
           "utilisation": {
             "mean": 0.99757,
             "min": 0.986903
@@ -177,6 +180,7 @@
           ],
           "meanAbsErrorPp": 0.048633,
           "maxAbsErrorPp": 0.0729,
+          "pass": true,
           "utilisation": {
             "mean": 0.999627,
             "min": 0.988869
@@ -230,6 +234,7 @@
           ],
           "meanAbsErrorPp": 0.0151,
           "maxAbsErrorPp": 0.0151,
+          "pass": true,
           "utilisation": {
             "mean": 0.999139,
             "min": 0.984002
@@ -307,6 +312,7 @@
           ],
           "meanAbsErrorPp": 0.02598,
           "maxAbsErrorPp": 0.034,
+          "pass": true,
           "utilisation": {
             "mean": 0.997976,
             "min": 0.986641
@@ -358,6 +364,7 @@
           ],
           "meanAbsErrorPp": 0.019367,
           "maxAbsErrorPp": 0.029,
+          "pass": true,
           "utilisation": {
             "mean": 0.998334,
             "min": 0.984662

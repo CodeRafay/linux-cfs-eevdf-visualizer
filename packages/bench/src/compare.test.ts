@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { compareFile, compareJson, parseValidationCsv, runCompare, simulatorFor, VALIDATION_DIR } from './compare';
+import { compareFile, compareJson, parseValidationCsv, runCompare, simulatorFor, THRESHOLD_PP, VALIDATION_DIR } from './compare';
 
 // Header as validate.sh writes it (kernel-check.sh output prefixed with '# '); numbers made up for the test.
 const header = (uname: string, sched: string, extra: string[]) =>
@@ -32,6 +32,7 @@ describe('compare', () => {
     expect(Math.abs(t0!.simulated - 1024 / 1359)).toBeLessThan(0.005);
     expect(t0!.errorPp).toBeCloseTo((0.755 - t0!.simulated) * 100, 4);
     expect(c!.utilisation).toEqual({ mean: 1, min: 1 });
+    expect(c!.pass).toBe(true);
     expect(c!.maxAbsErrorPp).toBeCloseTo(Math.abs(t0!.errorPp), 4); // two tasks: errors are equal and opposite
   });
 
@@ -49,6 +50,13 @@ describe('compare', () => {
     expect(meta({ uname_r: '6.6.0', scheduler: 'EEVDF', base_slice_ns: 'absent' })).toThrow('base_slice_ns');
     expect(() => parseValidationCsv('a,b\n1,2\n', 'x.csv')).toThrow('unexpected header');
     expect(() => parseValidationCsv(csv([...EEVDF, 'pair,1,0,zero,1,1']), 'x.csv')).toThrow('bad row');
+  });
+
+  it('fails a config when a worker is further than THRESHOLD_PP from the simulator', () => {
+    const off = rows.map((r) => r.replace(',7500000000,', ',9000000000,').replace(',2500000000,', ',1000000000,'));
+    const c = compareFile(parseValidationCsv(csv([...EEVDF, ...off]), 'f.csv')).configs[0]!;
+    expect(c.maxAbsErrorPp).toBeGreaterThan(THRESHOLD_PP);
+    expect(c.pass).toBe(false);
   });
 
   it('uses the v6.12+ new-task placement only on 6.12 and later', () => {
