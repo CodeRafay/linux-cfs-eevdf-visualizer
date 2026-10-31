@@ -24,6 +24,7 @@ The Linux CFS & EEVDF Visualizer models **one CPU** with one run queue. The engi
 | `workload.ts` | `WorkloadSpec`, `expand(spec, seed)` and the presets |
 | `sim.ts` | Discrete-event simulation loop |
 | `metrics.ts` | `computeMetrics(result)` ([SCHEDULERS.md §5](SCHEDULERS.md)) |
+| `csv.ts` | Per-task metric rows as CSV (`metricRows`, `toCsv`), shared by the web export and the benchmark |
 | `schedulers/` | One file per scheduler, registered in `schedulers/index.ts`: `cfs.ts` ([§4.1](SCHEDULERS.md)), `eevdf.ts` ([§4.2](SCHEDULERS.md)), and the baselines `rr.ts` ([§6](SCHEDULERS.md)) and `mlfq.ts` ([§7](SCHEDULERS.md)) |
 
 ## Data flow
@@ -55,7 +56,7 @@ The trace records `run` segments, scheduling `decision`s, and `ready`/`block`/`e
 
 ## Adding a scheduler
 
-Implement `Scheduler` (`types.ts`) in one file under `schedulers/`, then add one line to `SCHEDULERS` in `schedulers/index.ts`. The methods mirror the kernel's `struct sched_class`: `enqueue`, `dequeue`, `pickNext`, `putPrev`, `account`, `sliceEnd`, `checkPreemptWakeup`, plus `view()` for the UI. `schedulers/rr.ts` is the smallest example.
+Implement `Scheduler` (`types.ts`) in one file under `schedulers/`, then add one line to `SCHEDULERS` in `schedulers/index.ts`. The methods mirror the kernel's `struct sched_class`: `enqueue`, `dequeue`, `pickNext`, `putPrev`, `account`, `sliceEnd`, `checkPreemptWakeup`, plus `view()` for the UI. `schedulers/rr.ts` is the smallest example; [CONTRIBUTING.md](../CONTRIBUTING.md) walks through it step by step, including how the simulation loop calls each method.
 
 ## Web app (`packages/web/src`)
 
@@ -70,6 +71,7 @@ Config {workload, seed, hz, schedulers} ──expand──▶ TaskSpec[] ──r
 | Module | What it does |
 |---|---|
 | `record.ts` | Runs a `Simulation` once and stores `scheduler.view()` after every event, so scrubbing backwards is a lookup, not a re-run. Snapshots stop at 300 000 steps (the run is flagged); the trace and metrics always cover the whole run |
+| `recordWorker.ts`, `useRuns.ts` | `record()` runs in a Web Worker so the page stays responsive on slow machines; replies for an outdated config are dropped by request id |
 | `config.ts` | The run configuration, defaults, task colours |
 | `share.ts` | URL encoding and `validate()`: the hash is untrusted, so the config is rebuilt field by field with limits (32 tasks, 10 s, 10 000 cycles, times ≤ 60 s) |
 | `exportData.ts` | Metrics as CSV (times in integer ns) and JSON (with the config) |

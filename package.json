@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "demo": "pnpm build && pnpm --filter @linux-cfs-eevdf-visualizer/web preview --port 4400"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

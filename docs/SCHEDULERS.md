@@ -215,7 +215,7 @@ So the simulator config for the runner is: base slice 1.4 ms and HZ 1000. The 20
 - One CPU, one run queue, SCHED_NORMAL tasks only. No cgroups, load balancing, PELT, or SCHED_IDLE/BATCH policies.
 - Time is integer nanoseconds. `calc_delta_fair` uses `BigInt` internally (§1.2).
 - Context switches take zero time.
-- **Tick granularity** (see §1.4): slice expiry is checked on a periodic tick at a configurable `HZ`. The defaults match the validation kernels: 100 for CFS, 250 for EEVDF. Setting `HZ = 0` preempts at the exact slice end, which shows the pure algorithm for teaching. Wakeup preemption is always immediate, as in the kernel.
+- **Tick granularity** (see §1.4): slice expiry is checked on a periodic tick at a configurable `HZ`. The app uses one HZ for every scheduler in a comparison (default 250, so differences come from the algorithm alone); the validation kernels run at 100 (CFS, WSL 5.15) and 250 (EEVDF, WSL 6.6), and `compare.ts` uses each kernel's own HZ. Setting `HZ = 0` preempts at the exact slice end, which shows the pure algorithm for teaching. Wakeup preemption is always immediate, as in the kernel.
 
 ### 4.1 CFS model (`packages/engine/src/schedulers/cfs.ts`)
 
@@ -246,7 +246,7 @@ Default tunables are the v6.5 base values × 4, as on the 8-vCPU WSL 5.15 valida
 - `set_next_entity`'s `vlag = deadline` marker;
 - `check_preempt_wakeup`.
 
-Defaults match the 8-vCPU WSL 6.6 validation kernel: base slice 750 000 × 4 = **3 ms** and `TICK_NSEC` for HZ 250 = 4 ms (used by the lag clamp). `newTaskHalfSlice: false` reproduces v6.6's effective new-task deadline (§3.2); the 6.17 runner config sets it to true.
+Defaults match the 8-vCPU WSL 6.6 validation kernel: base slice 750 000 × 4 = **3 ms** and `TICK_NSEC` for HZ 250 = 4 ms (used by the lag clamp). `newTaskHalfSlice: false` reproduces v6.6's effective new-task deadline (§3.2); `compare.ts` sets it to true for kernels 6.12 and later, such as the GitHub runner.
 
 **V from absolute sums.** The kernel keeps `Σ(v_i − v0)·w_i` relative to `v0 = min_vruntime` so it fits in s64. The model keeps `S = Σ v_i·w_i` and `W = Σ w_i` as exact BigInts over all runnable entities, curr included. For integer `v0`:
 - `floor((S − v0·W) / W) + v0 = floor(S / W)`;
