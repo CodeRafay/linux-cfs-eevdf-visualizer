@@ -5,3 +5,20 @@
     @apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100;
   }
 }
+
+/* Scheduler series colours for the result charts: categorical slots 1-4 in registry order
+   (rr, cfs, eevdf, mlfq), validated for CVD separation on white and on slate-950. */
+:root {
+  --sched-rr: #2a78d6;
+  --sched-cfs: #eb6834;
+  --sched-eevdf: #1baf7a;
+  --sched-mlfq: #eda100;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sched-rr: #3987e5;
+    --sched-cfs: #d95926;
+    --sched-eevdf: #199e70;
+    --sched-mlfq: #c98500;
+  }
+}

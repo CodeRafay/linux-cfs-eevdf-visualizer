@@ -3,6 +3,7 @@
 // `pnpm --filter @cfs-viz/bench compare`. docs/VALIDATION.md §4 explains the method.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import type { CompareSummary, FileResult, Stats } from './types';
 import { Cfs, Eevdf, niceToWeight, simulate, tickNsec, type Ns, type Scheduler, type TaskSpec } from '@cfs-viz/engine';
 
 export const VALIDATION_DIR = new URL('../../../results/validation/', import.meta.url);
@@ -21,49 +22,6 @@ export interface ValidationFile {
   file: string;
   meta: Record<string, string>;
   rows: Row[];
-}
-
-export interface Stats {
-  mean: number;
-  sd: number; // sample sd over repeats
-  min: number;
-  max: number;
-}
-
-export interface TaskResult {
-  task: number;
-  nice: number;
-  theory: number; // w_i / sum w
-  simulated: number; // simulator share over the same window
-  measured: Stats; // kernel share over repeats
-  errorPp: number; // (measured mean - simulated) in percentage points
-}
-
-export interface ConfigResult {
-  name: string;
-  repeats: number;
-  tasks: TaskResult[];
-  meanAbsErrorPp: number;
-  maxAbsErrorPp: number;
-  utilisation: { mean: number; min: number }; // workers' CPU time / window: interference from other processes
-}
-
-export interface FileResult {
-  file: string;
-  env: string;
-  uname: string;
-  scheduler: 'CFS' | 'EEVDF';
-  hz: number;
-  date: string;
-  tunables: Record<string, number>;
-  warmupS: number;
-  windowS: number;
-  configs: ConfigResult[];
-}
-
-export interface CompareSummary {
-  command: string;
-  files: FileResult[];
 }
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;

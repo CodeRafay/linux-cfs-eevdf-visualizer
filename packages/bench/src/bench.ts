@@ -3,44 +3,12 @@
 // bench.test.ts fails if the committed files no longer match what this produces.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import type { Agg, BenchSummary } from './types';
 import { METRIC_COLUMNS, PRESETS, SCHEDULERS, computeMetrics, expand, metricRows, simulate, toCsv, type Cell, type TaskMetrics } from '@cfs-viz/engine';
 
 export const SEEDS = [1, 2, 3, 4, 5];
 export const HZ = 250; // the UI's shared default
 export const OUT_DIR = new URL('../../../results/bench/', import.meta.url);
-
-export interface Agg {
-  mean: number;
-  sd: number; // population sd over seeds
-}
-
-export interface TemplateSummary {
-  name: string;
-  tasks: number; // tasks per seed from this template
-  // Means over seeds and tasks of the per-task metric (docs/SCHEDULERS.md §5.1); null if no samples
-  share: number;
-  expectedShare: number;
-  waitNs: number;
-  latencyP95Ns: number | null;
-  latencyP99Ns: number | null;
-  maxStarvationNs: number;
-}
-
-export interface SchedulerSummary {
-  key: string;
-  name: string;
-  jain: Agg;
-  contextSwitches: Agg;
-  throughput: Agg;
-  templates: TemplateSummary[];
-}
-
-export interface BenchSummary {
-  command: string;
-  seeds: number[];
-  hz: number;
-  presets: { name: string; description: string; durationNs: number; schedulers: SchedulerSummary[] }[];
-}
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 // Fixed precision keeps the JSON small and identical on every machine.

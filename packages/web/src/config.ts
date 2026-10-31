@@ -23,3 +23,6 @@ export const DEFAULT_CONFIG: Config = {
 export const taskColor = (id: number) => `hsl(${Math.round(30 + ((id * 137.508) % 300))} 65% 48%)`;
 
 export const fmtMs = (ns: Ns, digits = 3) => `${(ns / 1e6).toFixed(digits)} ms`;
+
+// Colour of a scheduler in the result charts (CSS variables in index.css, light and dark steps).
+export const schedulerColor = (key: string) => `var(--sched-${key})`;

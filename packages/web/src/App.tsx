@@ -3,9 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Controls } from './components/Controls';
 import { Detail } from './components/Detail';
 import { Metrics } from './components/Metrics';
+import { BenchView } from './components/BenchView';
 import { Editor } from './components/Editor';
 import { Explain } from './components/Explain';
 import { Timeline } from './components/Timeline';
+import { ValidationView } from './components/ValidationView';
 import { DEFAULT_CONFIG, type Config } from './config';
 import { nextStepTime, prevStepTime, record } from './record';
 import { decodeState, encodeState } from './share';
@@ -18,11 +20,18 @@ function fromHash(): { config: Config; error: string | null } {
   return r.ok ? { config: r.config, error: null } : { config: DEFAULT_CONFIG, error: `Could not load the shared link: ${r.error}. Showing the default workload.` };
 }
 
+const TABS = [
+  ['sim', 'Simulator'],
+  ['bench', 'Benchmarks'],
+  ['kernel', 'Real kernels'],
+] as const;
+
 export function App() {
   const [loaded] = useState(fromHash);
   const [config, setConfig] = useState<Config>(loaded.config);
   const [linkError, setLinkError] = useState(loaded.error);
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('sim');
   const [t, setT] = useState<Ns>(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(0.01);
@@ -124,15 +133,34 @@ export function App() {
         <p className="mt-2 text-slate-600 dark:text-slate-400">Every ? button explains the word next to it.</p>
       </details>
       {linkError && <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-900">{linkError}</p>}
-      <Editor config={config} onChange={change} />
-      <Controls t={t} end={end} playing={playing} speed={speed} windowNs={windowNs} onSeek={(v) => { setPlaying(false); setT(v); }} onPlay={play} onStep={step} onSpeed={setSpeed} onWindow={setWindowNs} />
-      <div className="flex flex-col gap-3">
-        {runs.map((run, i) => (
-          <Timeline key={run.key} run={run} t={t} from={from} to={to} focused={run === focused} onFocus={() => setFocus(i)} onSeek={(v) => { setPlaying(false); setT(v); }} />
+      <nav role="tablist" className="flex gap-1 border-b border-slate-300 dark:border-slate-700">
+        {TABS.map(([k, label]) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`-mb-px rounded-t border px-3 py-1.5 text-sm ${tab === k ? 'border-slate-300 border-b-white bg-white font-semibold dark:border-slate-700 dark:border-b-slate-950 dark:bg-slate-950' : 'border-transparent text-slate-500 hover:text-current'}`}
+          >
+            {label}
+          </button>
         ))}
-      </div>
-      <Detail run={focused} t={t} />
-      <Metrics runs={runs} config={config} />
+      </nav>
+      {tab === 'bench' && <BenchView />}
+      {tab === 'kernel' && <ValidationView />}
+      {tab === 'sim' && (
+        <>
+          <Editor config={config} onChange={change} />
+          <Controls t={t} end={end} playing={playing} speed={speed} windowNs={windowNs} onSeek={(v) => { setPlaying(false); setT(v); }} onPlay={play} onStep={step} onSpeed={setSpeed} onWindow={setWindowNs} />
+          <div className="flex flex-col gap-3">
+            {runs.map((run, i) => (
+              <Timeline key={run.key} run={run} t={t} from={from} to={to} focused={run === focused} onFocus={() => setFocus(i)} onSeek={(v) => { setPlaying(false); setT(v); }} />
+            ))}
+          </div>
+          <Detail run={focused} t={t} />
+          <Metrics runs={runs} config={config} />
+        </>
+      )}
     </div>
   );
 }
