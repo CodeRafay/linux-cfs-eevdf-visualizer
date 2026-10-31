@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "bench": "tsx src/bench.ts",
+    "compare": "tsx src/compare.ts",
     "typecheck": "tsc -p .",
     "test": "vitest run"
   },

@@ -1,0 +1,4 @@
+{
+  "command": "pnpm --filter @cfs-viz/bench compare",
+  "files": []
+}
