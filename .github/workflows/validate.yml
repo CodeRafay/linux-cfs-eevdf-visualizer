@@ -1,4 +1,4 @@
-name: Validate (kernel check)
+name: Validate
 on:
   workflow_dispatch:
 
@@ -15,3 +15,16 @@ jobs:
         with:
           name: kernel-check
           path: kernel-check.txt
+
+  # The CPU-share experiment (docs/VALIDATION.md §4), about 6 minutes. Download the CSV
+  # artifact into results/validation/ and run `pnpm --filter @cfs-viz/bench compare`.
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: CPU-share experiment
+        run: sudo bash packages/bench/validate.sh github-ubuntu-24.04
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation
+          path: results/validation/*.csv
