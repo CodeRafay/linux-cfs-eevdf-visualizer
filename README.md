@@ -87,6 +87,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 | Benchmark (all presets × schedulers × seeds) → `results/bench/` | `pnpm --filter @linux-cfs-eevdf-visualizer/bench bench` |
 | Real-kernel experiment (as root, on the kernel to test) → `results/validation/*.csv` | `sudo bash packages/bench/validate.sh <label>` |
 | Simulator vs kernel comparison → `results/validation/summary.json` | `pnpm --filter @linux-cfs-eevdf-visualizer/bench compare` |
+| Technical report (needs Chrome, Chromium or Edge) → `docs/report.pdf` | `pnpm --filter @linux-cfs-eevdf-visualizer/bench report` |
 
 Tests fail if the committed results no longer match what these commands produce.
 
@@ -98,12 +99,13 @@ packages/engine   discrete-event simulator in plain TypeScript: event queue, red
 packages/web      React + D3 app; simulations run in a Web Worker
 packages/bench    benchmark, real-kernel experiment and comparison scripts
 results/          committed outputs of those scripts
-docs/             ARCHITECTURE, SCHEDULERS (kernel reference with citations), VALIDATION
+docs/             ARCHITECTURE, SCHEDULERS (kernel reference with citations), VALIDATION, report.pdf
 ```
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the event loop, determinism, and how the app records and replays runs.
 - [docs/SCHEDULERS.md](docs/SCHEDULERS.md): every kernel constant and formula used, with tag and `file:line` citations, and the metric definitions.
 - [docs/VALIDATION.md](docs/VALIDATION.md): building the CFS kernel for WSL, the experiment, and the results.
+- [docs/report.pdf](docs/report.pdf): the technical report. It covers the problem, design, real-kernel validation, results and limitations in one document.
 
 ## Add your own scheduler
 

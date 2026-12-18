@@ -8,6 +8,7 @@
   "scripts": {
     "bench": "tsx src/bench.ts",
     "compare": "tsx src/compare.ts",
+    "report": "tsx src/report.ts",
     "typecheck": "tsc -p .",
     "test": "vitest run"
   },

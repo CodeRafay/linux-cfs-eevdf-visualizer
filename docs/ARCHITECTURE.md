@@ -8,7 +8,7 @@ The Linux CFS & EEVDF Visualizer models **one CPU** with one run queue. The engi
 |---|---|
 | `packages/engine` | Simulation core and its tests |
 | `packages/web` | React visualizer (static build, deployed to Vercel) |
-| `packages/bench` | `bench.ts` (benchmark matrix → `results/bench/`), `validate.sh` (real-kernel experiment, run as root), `compare.ts` (simulator vs kernel → `results/validation/summary.json`), `types.ts` (result shapes the web app imports). Scripts run with `tsx`; tests keep both summaries in sync with their inputs |
+| `packages/bench` | `bench.ts` (benchmark matrix → `results/bench/`), `validate.sh` (real-kernel experiment, run as root), `compare.ts` (simulator vs kernel → `results/validation/summary.json`), `report.ts` (the technical report → `docs/report.pdf`, numbers filled from both summaries and a test run), `types.ts` (result shapes the web app imports). Scripts run with `tsx`; tests keep both summaries in sync with their inputs |
 | `results/` | Committed outputs of bench and validation runs |
 
 ## Engine modules (`packages/engine/src`)
